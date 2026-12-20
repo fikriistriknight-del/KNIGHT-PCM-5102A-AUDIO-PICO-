@@ -1,0 +1,29 @@
+# PlatformIO
+.pio/
+.vscode/
+
+# Hasil build & tes
+.build-tests/
+*.uf2
+*.elf
+*.bin
+pio-packages.txt
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Rahasia backend (jangan pernah di-commit)
+.env
+backend/.env
+!backend/.env.example
+
+# Sementara
+*.log
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/

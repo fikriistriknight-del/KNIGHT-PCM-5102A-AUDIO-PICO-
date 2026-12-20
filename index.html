@@ -1,0 +1,2324 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0f1e" />
+  <title>KNIGHT DAC // RP2040</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./kd.css" />
+  <script>try{var _t=localStorage.getItem('kd.theme');document.documentElement.dataset.theme=(_t==='light'||_t==='mono')?_t:'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+</head>
+<body>
+
+<div class="app">
+<aside id="side">
+  <div class="logo"><i>K</i><span>KNIGHT DAC</span></div>
+  <nav id="nav"><button type="button" data-go="ovw"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span></button><button type="button" data-go="ctl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/></svg><span>Audio Control</span></button><button type="button" data-go="eq"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="15" r="2"/></svg><span>Equalizer</span></button><button type="button" data-go="ana"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg><span>Audio Analyzer</span></button><button type="button" data-go="vu"><svg viewBox="0 0 24 24"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-6"/></svg><span>VU Meter</span></button><button type="button" data-go="sys"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM2 9h2M2 15h2M20 9h2M20 15h2"/></svg><span>System Monitoring</span></button><button type="button" data-go="oled"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h10"/></svg><span>OLED Configuration</span></button><button type="button" data-go="pre"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span>Presets</span></button><button type="button" data-go="prot"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Performance Protection</span></button><button type="button" data-go="dev"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Device Information</span></button><button type="button" data-go="adv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Advanced Settings</span></button><button type="button" data-go="ai"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg><span>AI Center</span></button></nav>
+  <div class="side-foot">RP2040 • UAC2 • PCM5102A<br/><span id="sideVer"></span></div>
+</aside>
+<main>
+<header>
+  <button class="btn btn-sm" id="btnMenu" type="button" aria-label="Menu">☰</button>
+  <div>
+    <div class="brand-title">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="pageTitle">Overview</span> <small id="fwVer"></small>
+    </div>
+    <div class="brand-sub" id="subStatus">TERPUTUS • SIAP KONEK WEBUSB</div>
+  </div>
+  <div class="hdr-sp"></div>
+  <div class="seg-group" id="themeBar" role="group" aria-label="Tema">
+    <button class="btn btn-sm kd-theme" type="button" data-theme="dark">Dark</button>
+    <button class="btn btn-sm kd-theme" type="button" data-theme="light">Light</button>
+    <button class="btn btn-sm kd-theme" type="button" data-theme="mono">Mono</button>
+  </div>
+  <button class="btn btn-primary" id="btnConnect">HUBUNGKAN</button>
+</header>
+
+<div class="container">
+  <div class="kpis" data-tab="ovw" id="ovKpis">
+    <div class="kpi"><div class="k"><span>Koneksi perangkat</span></div><div class="v" id="ovConn">Terputus</div><div class="s" id="ovConnSub">WebUSB</div></div>
+    <div class="kpi"><div class="k"><span>Format audio</span><span class="badge" id="ovStream">STANDBY</span></div><div class="v" id="ovFmt">-</div><div class="s" id="ovFmtSub">Stereo PCM</div></div>
+    <div class="kpi"><div class="k"><span>Transfer USB</span></div><div class="v" id="ovUsb">-</div><div class="s" id="ovUsbSub">-</div></div>
+    <div class="kpi"><div class="k"><span>CPU</span></div><div class="v" id="ovCpu">-</div><div class="s" id="ovCpuSub">Core 0 / Core 1</div><div class="bar"><i id="ovC0"></i></div><div class="bar"><i id="ovC1"></i></div></div>
+    <div class="kpi"><div class="k"><span>Kesehatan buffer</span></div><div class="v" id="ovBuf">-</div><div class="s" id="ovBufSub">ring / drift</div><div class="bar"><i id="ovBufBar"></i></div></div>
+    <div class="kpi"><div class="k"><span>Status DSP</span></div><div class="v" id="ovDsp">-</div><div class="s" id="ovDspSub">-</div></div>
+    <div class="kpi"><div class="k"><span>Preset aktif</span></div><div class="v" id="ovPreset">-</div><div class="s" id="ovPresetSub">-</div></div>
+    <div class="kpi"><div class="k"><span>OLED</span></div><div class="v" id="ovOled">-</div><div class="s" id="ovOledSub">-</div></div>
+  </div>
+  <div class="card wide" data-tab="ovw" id="ovEqCard">
+    <div class="card-head"><span>KURVA RESPONS EQ (20 Hz–20 kHz)</span><span class="badge" id="ovEqBadge">EQ OFF</span></div>
+    <div class="eqc-tools">
+      <button class="btn btn-sm" id="ovEqTgt" type="button" aria-pressed="false" disabled>Target IEM</button>
+      <span class="eqc-key"><i class="eqc-sw"></i>EQ</span><span class="eqc-key"><i class="eqc-sw tg"></i>Target IEM</span>
+      <span class="eqc-note" id="ovEqTgtNote"></span>
+    </div>
+    <canvas id="ovEqCanvas" class="cv eqc-cv" role="img" aria-label="Kurva respons EQ"></canvas>
+    <div class="note" id="ovEqInfo"></div>
+  </div>
+  <div class="card wide" data-tab="ovw" id="ovSpCard">
+    <div class="card-head"><span>SPEKTRUM 32 BAND (CAPTURE AUDIO BROWSER)</span><span class="badge" id="ovSpBadge">MATI</span></div>
+    <div class="eqc-tools">
+      <button class="btn btn-sm" id="ovSpBtn" type="button" aria-pressed="false">Mulai capture audio</button>
+      <button class="btn btn-sm active" id="ovSpPred" type="button" aria-pressed="true">Prediksi EQ</button>
+      <span class="eqc-key"><i class="eqc-sw"></i>Level</span><span class="eqc-key"><i class="eqc-sw tg"></i>Sesudah EQ</span>
+    </div>
+    <div class="sp-msg" id="ovSpMsg" role="status" aria-live="polite"></div>
+    <canvas id="ovSpCanvas" class="cv sp-cv" role="img" aria-label="Spektrum audio 32 band"></canvas>
+    <div class="note" id="ovSpInfo"></div>
+  </div>
+  <div class="card wide" data-tab="ovw"><div class="card-head"><span>LEVEL &amp; BEBAN CPU (60 detik terakhir)</span><span class="badge">data nyata dari firmware</span></div><canvas id="ovCanvas" class="cv" width="900" height="180"></canvas>
+    <div class="note">Garis cyan/kuning = level L/R (puncak). Garis putus/penuh = beban Core 0 / Core 1. Pembaruan terkontrol, tanpa pemrosesan di Pico.</div></div>
+  <div class="card wide" data-tab="ctl" id="knobCard">
+    <div class="card-head"><span>ROTARY KNOB</span><div class="seg-group"><button class="btn btn-sm" id="knobEditBtn" type="button">ATUR KNOB</button><button class="btn btn-sm" id="knobDefault" type="button">KONFIGURASI DEFAULT</button></div></div>
+    <div class="knobs" id="knobPanel"></div>
+    <div class="knob-edit" id="knobEdit"></div>
+    <div class="note">Putar dengan drag melingkar (mouse/sentuh), roda mouse, atau panah keyboard. Ketuk angka untuk mengetik nilai; klik dua kali untuk reset. Hanya fungsi yang benar-benar didukung firmware yang tersedia; EQ 10-band tetap punya kontrol sendiri di halaman Equalizer.</div>
+  </div>
+  <div class="card wide" data-tab="vu" id="vuCard">
+    <div class="card-head"><span>VU METER</span><span class="badge" id="vuBadge">menunggu data</span></div>
+    <div class="view-tabs" id="vuTabs">
+      <button class="btn btn-sm" type="button" data-v="analog">Analog VU</button><button class="btn btn-sm" type="button" data-v="digital">Digital VU</button>
+      <button class="btn btn-sm" type="button" data-v="bar">Stereo Bar</button><button class="btn btn-sm" type="button" data-v="peak">Peak Meter</button><button class="btn btn-sm" type="button" data-v="spec">Spectrum 3-band</button>
+    </div>
+    <div class="vuwrap" id="vuWrap"></div>
+    <div class="ctrl-block"><div class="ctrl-top"><span class="ctrl-name">Sensitivitas tampilan web</span><span class="val-tag" id="vuSensVal">0 dB</span></div><input type="range" id="vuSens" min="-12" max="12" step="1" value="0" aria-label="Sensitivitas VU web" /></div>
+    <div class="ctrl-block"><div class="ctrl-top"><span class="ctrl-name">Respons jarum</span><div class="seg-group" id="vuResp"><button class="btn btn-sm" type="button" data-r="vu">VU 300 ms</button><button class="btn btn-sm" type="button" data-r="fast">CEPAT</button><button class="btn btn-sm" type="button" data-r="ppm">PPM</button></div></div></div>
+    <div class="note">Nilai berasal dari puncak sampel yang diukur firmware (telemetri GET_VU), ditampilkan di browser. 0 dB = skala penuh digital (dBFS), bukan SPL/akustik. Sensitivitas dan respons hanya memengaruhi tampilan web; sensitivitas OLED ada di halaman OLED. Spectrum 3-band memakai Audio Analyzer ringan (harus ON), bukan FFT.</div>
+  </div>
+  <div class="card wide" data-tab="oled" id="oledCard">
+    <div class="card-head"><span>KONFIGURASI TAMPILAN OLED</span><span class="badge" id="oledSync">menunggu perangkat</span></div>
+    <div class="grid2">
+      <div><canvas id="oledPrev" width="128" height="64"></canvas><div class="note">Pratinjau perkiraan dari data langsung; layar asli digambar oleh firmware.</div></div>
+      <div>
+        <label>Layout<select id="oledLayout" class="txt-input"></select></label>
+        <label>Ganti halaman otomatis<select id="oledCycle" class="txt-input"></select></label>
+        <label>Refresh<select id="oledRefresh" class="txt-input"><option value="NORMAL">Normal (120/150 ms)</option><option value="ECO">Hemat (250 ms)</option><option value="FAST">Cepat (80 ms, &lt;96 kHz)</option></select></label>
+      </div>
+    </div>
+    <div class="ctrl-block"><div class="ctrl-name">Timeout layar (detik)</div>
+      <div class="grid2"><label>Redup setelah<input id="oledDim" class="txt-input" type="number" min="3" max="120" step="1"></label><label>Tidur setelah<input id="oledSleep" class="txt-input" type="number" min="5" max="250" step="1"></label></div>
+      <div class="note">Berlaku pada mode DIM (redup) dan SLEEP (redup lalu tidur). Tidur harus ≥ redup + 2 dtk.</div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Elemen yang ditampilkan</div><div class="grid2" id="oledInfo"></div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Halaman dalam siklus</div><div class="grid2" id="oledPages"></div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Layout Custom (urutan baris 1–4)</div><div class="grid2" id="oledCustom"></div></div>
+    <div class="ctrl-block"><div class="ctrl-top"><span class="ctrl-name">Sensitivitas batang Analyzer 3-pita</span><span class="val-tag" id="oledSensVal">100%</span></div><input type="range" id="oledSens" min="5" max="40" step="1"/>
+      <div class="row-flex"><button class="btn btn-sm" id="oledAna" type="button">ANALYZER: -</button><span class="note" style="margin:0">Layout ANALYZER butuh Audio Analyzer ON. Ini energi 3 pita, bukan spektrum 32-bar.</span></div></div>
+    <div class="row-flex"><button class="btn btn-danger" id="oledDefault" type="button">KEMBALIKAN DEFAULT OLED</button></div>
+  </div>
+  <div class="card" data-tab="dev"><div class="card-head"><span>INFORMASI PERANGKAT</span><span class="badge" id="dvBadge">-</span></div>
+    <div class="kv"><span>Firmware</span><strong id="dvFw">-</strong></div>
+    <div class="kv"><span>Keluaran DAC</span><strong id="dvOut">-</strong></div>
+    <div class="kv"><span>Clock CPU (aktual / boot)</span><strong id="dvClk">-</strong></div>
+    <div class="kv"><span>Mode aman</span><strong id="dvSafe">-</strong></div>
+    <div class="kv"><span>OLED</span><strong id="dvOled">-</strong></div>
+    <div class="kv"><span>Suhu chip</span><strong id="dvTemp">-</strong></div>
+    <div class="kv"><span>Uptime</span><strong id="dvUp">-</strong></div>
+    <div class="kv"><span>Heap bebas</span><strong id="dvHeap">-</strong></div>
+    <div class="kv"><span>Reset watchdog</span><strong id="dvWdt">-</strong></div></div>
+  <div class="card" data-tab="adv"><div class="card-head"><span>TAMPILAN WEB (LOKAL)</span></div>
+    <div class="note">Tema, konfigurasi knob, dan pilihan tampilan VU disimpan di browser ini (localStorage), bukan di perangkat.</div>
+    <div class="row-flex"><span class="note" style="margin:0">Efek animasi</span><div class="seg-group" id="fxBar" role="group" aria-label="Efek animasi"><button class="btn btn-sm" type="button" data-fx="full">Penuh</button><button class="btn btn-sm" type="button" data-fx="lite">Hemat</button><button class="btn btn-sm" type="button" data-fx="off">Mati</button></div></div>
+    <div class="note" id="fxNote"></div>
+    <div class="row-flex"><button class="btn btn-danger" id="kdResetLocal" type="button">RESET PENGATURAN TAMPILAN WEB</button></div></div>
+  <div class="card" data-tab="sys"><div class="card-head"><span>BUFFER, RING &amp; DRIFT</span><span class="badge" id="bfBadge">-</span></div>
+    <div class="kv"><span>Ring buffer (puncak jendela)</span><strong id="bfRing">-</strong></div><div class="bar"><i id="bfRingBar"></i></div>
+    <div class="kv"><span>Kontrol drift</span><strong id="bfDrift">-</strong></div>
+    <div class="kv"><span>Frame digabung (ring penuh)</span><strong id="bfMerge">-</strong></div>
+    <div class="kv"><span>Frame disisipkan (ring kosong)</span><strong id="bfIns">-</strong></div>
+    <div class="kv"><span>Underrun / terlambat / overflow</span><strong id="bfErr">-</strong></div>
+    <div class="note">Ring 4096 frame, target ±50 %. Penghitung drift berasal dari firmware v0.7.0; firmware lama tidak mengirimnya (ditampilkan "-").</div></div>
+  <div class="card" data-tab="eq"><div class="card-head"><span>EQ PRESET (BAWAAN WEB)</span></div>
+    <div class="row-flex"><select id="eqPresetSel" class="txt-input" aria-label="Preset EQ"></select><button class="btn" id="eqPresetApply" type="button">TERAPKAN</button></div>
+    <div class="note">Preset hanya mengisi 10 gain band (±12 dB) lewat perintah EQ yang sama dengan slider; karakter DSP tidak berubah. Grafik di atas = respons filter hasil hitungan dari pengaturan DSP, bukan pengukuran akustik output.</div></div>
+
+  <div class="card" data-tab="sys">
+    <div class="card-head"><span>Beban CPU</span><span class="badge" id="sysHealth">-</span></div>
+    <canvas id="cpuCanvas" width="500" height="110"></canvas>
+    <div class="kv"><span>Laju audio PCM</span><strong id="aKbps">-</strong></div>
+    <div class="kv"><span>Transfer USB</span><strong id="aKbs">-</strong></div>
+    <div class="core"><span>Core 0 (USB, OLED, web), garis putus<br><strong id="m0">- MHz</strong></span><b id="c0">-</b></div>
+    <div class="core"><span>Core 1 (audio, DSP), garis penuh<br><strong id="m1">- MHz</strong></span><b id="c1">-</b></div>
+  </div>
+
+  <!-- 1. LIVE TELEMETRY & VU METER -->
+  <div class="card" data-tab="vu">
+    <div class="card-head">
+      <span>MONITORING SINYAL LIVE</span>
+      <span class="badge" id="badgeStream">STANDBY</span>
+    </div>
+    <div class="vu-row">
+      <span class="vu-label">L</span>
+      <div class="vu-track">
+        <div class="vu-fill" id="vuFillL"></div>
+        <div class="vu-peak" id="vuPeakL"></div>
+      </div>
+    </div>
+    <div class="vu-row" style="margin-bottom:0;">
+      <span class="vu-label">R</span>
+      <div class="vu-track">
+        <div class="vu-fill" id="vuFillR"></div>
+        <div class="vu-peak" id="vuPeakR"></div>
+      </div>
+    </div>
+    <div class="tele-grid">
+      <div>
+        <div style="color:var(--muted);">CLOCK / FORMAT</div>
+        <div class="tele-val" id="teleRate">24B / 48.0k</div>
+      </div>
+      <div>
+        <div style="color:var(--muted);">LIMITER GR</div>
+        <div class="tele-val" id="teleGr">-0.0 dB</div>
+      </div>
+      <div>
+        <div style="color:var(--muted);">CPU CLOCK</div>
+        <div class="tele-val" id="teleCpu">240 MHz</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PRESET FLASH, AUTO-SAVE & HAPUS -->
+  <div class="card" data-tab="pre">
+    <div class="card-head">
+      <span>PRESET MEMORI FLASH</span>
+      <span class="badge" id="badgePreset">SLOT 1</span>
+    </div>
+    <div class="preset-grid" id="presetGrid">
+      <button class="btn preset-btn active" data-slot="0">P1:FLAT</button>
+      <button class="btn preset-btn" data-slot="1">P2:BASS</button>
+      <button class="btn preset-btn" data-slot="2">P3:VOCAL</button>
+      <button class="btn preset-btn" data-slot="3">P4:GAMING</button>
+      <button class="btn preset-btn" data-slot="4">P5:CUSTOM</button>
+    </div>
+    <div class="row-flex">
+      <input type="text" id="inpPresetName" class="txt-input" maxlength="9" placeholder="NAMA PRESET (MAX 9)" />
+      <button class="btn btn-sm" id="btnRename">GANTI NAMA</button>
+    </div>
+    <div class="autosave-bar" id="autoSaveBar">
+      <span>AUTO-SAVE FLASH (ANTI-GLITCH)</span>
+      <strong id="autoSaveStatus">TERSIMPAN</strong>
+    </div>
+    <div class="row-flex">
+      <button class="btn" style="flex:2;" id="btnSaveFlash">SIMPAN SEKARANG</button>
+      <button class="btn btn-danger" style="flex:1;" id="btnDeletePreset">HAPUS SLOT</button>
+    </div>
+    <div class="row-flex">
+      <button class="btn btn-sm" style="flex:1;" id="btnExportJson">BACKUP JSON</button>
+      <button class="btn btn-sm" style="flex:1;" id="btnCopyDiag">SALIN DIAGNOSA</button>
+      <button class="btn btn-sm" style="flex:1;" id="btnImportJson">RESTORE JSON</button>
+      <button class="btn btn-sm" id="btnResetAll">RESET SEMUA</button>
+      <input type="file" id="fileImport" accept=".json" style="display:none;" />
+    </div>
+  </div>
+
+  <!-- 3. IEM TUNING CURVE & 10-BAND EQUALIZER -->
+  <div class="card wide" data-tab="eq">
+    <div class="card-head">
+      <span>10-BAND EQUALIZER // IEM CURVE</span>
+      <div class="seg-group">
+        <button class="btn btn-sm" id="btnEqFlat">FLAT</button>
+        <button class="btn btn-sm" id="btnEqToggle">OFF</button>
+      </div>
+    </div>
+
+    <div class="fr-wrap">
+      <div class="fr-meta">
+        <span>KURVA TUNING IEM (20Hz–20kHz)</span>
+        <span id="frProfileTag">TARGET: FLAT</span>
+      </div>
+      <canvas id="frCanvas"></canvas>
+    </div>
+
+    <div class="eq-grid-10" id="eqGrid10"></div>
+  </div>
+
+  <!-- 4. DSP ENGINE -->
+  <div class="card" data-tab="ctl">
+    <div class="card-head">
+      <span>MESIN DSP AUDIO</span>
+      <button class="btn btn-sm" id="btnBypass">BYPASS: OFF</button>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">PRE-AMP GAIN (-24..+24 dB)</span>
+        <div class="ctrl-right">
+          <span class="val-tag" id="valPre">0.0 dB</span>
+          <button class="btn btn-sm" id="btnPreEn">OFF</button>
+        </div>
+      </div>
+      <input type="range" id="sldPre" min="-24" max="24" step="0.5" value="0" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">L / R BALANCE</span>
+        <div class="ctrl-right">
+          <span class="val-tag" id="valBal">0.0 dB</span>
+          <button class="btn btn-sm" id="btnBalEn">OFF</button>
+        </div>
+      </div>
+      <input type="range" id="sldBal" min="-6" max="6" step="0.5" value="0" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">CROSSFEED IEM</span>
+        <div class="ctrl-right">
+          <span class="val-tag" id="valCf">35%</span>
+          <button class="btn btn-sm" id="btnCfEn">OFF</button>
+        </div>
+      </div>
+      <input type="range" id="sldCf" min="10" max="100" step="5" value="35" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">NIGHT / GAMING STEP</span>
+        <div class="ctrl-right">
+          <span class="val-tag" id="valNight">50%</span>
+          <button class="btn btn-sm" id="btnNightEn">OFF</button>
+        </div>
+      </div>
+      <input type="range" id="sldNight" min="10" max="100" step="5" value="50" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">DIGITAL LIMITER</span>
+        <div class="seg-group">
+          <button class="btn btn-sm lim-mode" data-mode="OFF">OFF</button>
+          <button class="btn btn-sm lim-mode active" data-mode="SOFT">SOFT</button>
+          <button class="btn btn-sm lim-mode" data-mode="HARD">HARD</button>
+        </div>
+      </div>
+      <div class="ctrl-top" style="margin-top:6px;">
+        <span style="color:var(--muted);font-size:11px;">THRESHOLD</span>
+        <span class="val-tag" id="valLimTh">-1.0 dB</span>
+      </div>
+      <input type="range" id="sldLimTh" min="-24" max="0" step="0.5" value="-1" />
+      <div class="ctrl-name" style="margin-top:6px;opacity:.8;text-transform:none">SOFT = penghalus menuju 0 dBFS (puncak tidak dijamin sama dengan threshold; di threshold -6 dB puncak bisa tetap jauh di atasnya). HARD = batas keras tepat di threshold.</div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">SOFT FADE ANTI-POP</span>
+        <div class="ctrl-right">
+          <span class="val-tag" id="valFade">40 ms</span>
+          <button class="btn btn-sm active" id="btnFadeEn">ON</button>
+        </div>
+      </div>
+      <input type="range" id="sldFade" min="10" max="200" step="10" value="40" />
+    </div>
+  </div>
+
+  <!-- 5. HARDWARE & OLED DISPLAY -->
+  <div class="card" data-tab="oled">
+    <div class="card-head">
+      <span>HARDWARE & LAYAR OLED</span>
+      <button class="btn btn-sm" id="btnWake">BANGUNKAN</button>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">JALUR OUTPUT DAC</span>
+        <div class="seg-group">
+          <button class="btn btn-sm out-mode active" data-out="PCM">PCM5102A</button>
+          <button class="btn btn-sm out-mode" data-out="PWM">PICO PWM</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">TES NADA SINUS 1 kHz</span>
+        <button class="btn btn-sm" id="btnTest">OFF</button>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">VU METER & SENSITIVITAS</span>
+        <div class="ctrl-right">
+          <span class="val-tag" id="valVuSens">100%</span>
+          <button class="btn btn-sm active" id="btnVuEn">ON</button>
+        </div>
+      </div>
+      <input type="range" id="sldVuSens" min="50" max="400" step="10" value="100" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">DURASI LOGO BOOT KNIGHT</span>
+      </div>
+      <div class="seg-group" style="display:grid;grid-template-columns:repeat(5,1fr);">
+        <button class="btn btn-sm boot-ms" data-ms="0">OFF</button>
+        <button class="btn btn-sm boot-ms" data-ms="1000">1.0S</button>
+        <button class="btn btn-sm boot-ms active" data-ms="1500">1.5S</button>
+        <button class="btn btn-sm boot-ms" data-ms="3000">3.0S</button>
+        <button class="btn btn-sm boot-ms" data-ms="5000">5.0S</button>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">MODE DAYA OLED</span>
+        <div class="seg-group">
+          <button class="btn btn-sm scr-mode active" data-scr="NORMAL">NORMAL</button>
+          <button class="btn btn-sm scr-mode" data-scr="DIM">REDUP</button>
+          <button class="btn btn-sm scr-mode" data-scr="SLEEP">SLEEP</button>
+          <button class="btn btn-sm scr-mode" data-scr="OFF">MATI</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">KECERAHAN OLED</span>
+        <span class="val-tag" id="valBri">80%</span>
+      </div>
+      <input type="range" id="sldBri" min="10" max="100" step="10" value="80" />
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">ROTASI LAYAR OLED</span>
+        <div class="seg-group">
+          <button class="btn btn-sm rot-mode active" data-rot="0">0°</button>
+          <button class="btn btn-sm rot-mode" data-rot="180">180°</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. AUTOMATIC PERFORMANCE PROTECTION -->
+  <div class="card" data-tab="prot">
+    <div class="card-head">
+      <span>AUTOMATIC PERFORMANCE PROTECTION</span>
+      <button class="btn btn-sm active" id="btnProt">ON</button>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">AUTOMATIC DSP BYPASS</span>
+        <button class="btn btn-sm active" id="btnProtByp">ON</button>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">AUTO SAMPLE RATE REDUCTION</span>
+        <span class="val-tag" id="valSrr">UNAVAILABLE</span>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">PERFORMANCE</span><span class="val-tag" id="valPerf">-</span></div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">DSP MODE</span><span class="val-tag" id="valDspMode">-</span></div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">SAMPLE RATE</span><span class="val-tag" id="valPerfSr">-</span></div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">PROTECTION REASON</span><span class="val-tag" id="valPerfReason">-</span></div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">BEBAN DSP (WAKTU PROSES / WAKTU FRAME)</span><span class="val-tag" id="valPerfLoad">-</span></div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">KEMBALIKAN DSP KE NORMAL</span>
+        <button class="btn btn-sm" id="btnProtRecover">COBA SEKARANG</button>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">AUTO-KEMBALI DARI BYPASS (OFF = MANUAL)</span>
+        <button class="btn btn-sm active" id="btnProtAuto">ON</button>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <div class="ctrl-top">
+        <span class="ctrl-name">DSP AKTIF LAGI SAAT BEBAN DI BAWAH</span>
+        <span class="val-tag" id="valProtRec">60%</span>
+      </div>
+      <input type="range" id="sldProtRec" min="10" max="90" step="1" value="60" />
+      <div class="ctrl-name" style="margin-top:6px;opacity:.7;text-transform:none">Beban diukur lewat probe saat DSP di-bypass. Nilai di atas 85% dibatasi 85% agar tidak langsung trip lagi.</div>
+    </div>
+  </div>
+
+  <!-- 7. AUTO CLOCK -->
+  <div class="card" data-tab="adv">
+    <div class="card-head">
+      <span>AUTO CLOCK CPU (EKSPERIMENTAL)</span>
+      <button class="btn btn-sm" id="btnClkAuto">OFF</button>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">CLOCK AKTUAL</span><span class="val-tag" id="valClkNow">-</span></div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">44,1 kHz</span><span class="val-tag" id="valClk441">BOOT</span></div>
+      <input type="range" id="sldClk441" min="0" max="0" step="1" value="0" aria-label="Clock CPU untuk 44,1 kHz (hanya nilai valid PLL)" />
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">48 kHz</span><span class="val-tag" id="valClk48">BOOT</span></div>
+      <input type="range" id="sldClk48" min="0" max="0" step="1" value="0" aria-label="Clock CPU untuk 48 kHz (hanya nilai valid PLL)" />
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">96 kHz</span><span class="val-tag" id="valClk96">BOOT</span></div>
+      <input type="range" id="sldClk96" min="0" max="0" step="1" value="0" aria-label="Clock CPU untuk 96 kHz (hanya nilai valid PLL)" />
+    </div>
+    <div class="ctrl-block" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm" style="flex:1;min-height:44px;" id="btnClkBoot">KEMBALI KE CLOCK BOOT</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px;" id="btnSafeMode">MODE AMAN 240 MHz: OFF</button>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-name" style="opacity:.8;text-transform:none" id="clkNote">Slider hanya berisi clock yang benar-benar dapat dihasilkan PLL (posisi pertama = clock boot). Saat boot Pico overclock ke 307,2 MHz pada 1,25 V; ini bisa TIDAK STABIL pada sebagian chip. Bila suara putus-putus, USB tidak terdeteksi, atau sering reset, nyalakan MODE AMAN (240 MHz, berlaku setelah cabut-colok). Setelah 2x reset watchdog beruntun, Pico juga otomatis kembali ke 240 MHz. Clock diganti saat sample rate berganti atau musik berhenti.</div>
+    </div>
+  </div>
+
+  <div class="card" data-tab="sys">
+    <div class="card-head"><span>Diagnosa sistem</span></div>
+    <div class="kv"><span>Menyala selama</span><strong id="sHz">-</strong></div>
+    <div class="kv"><span>Suhu chip</span><strong id="sTemp">-</strong></div>
+    <div class="kv"><span>RAM bebas</span><strong id="sHeap">-</strong></div>
+    <div class="kv"><span>Reset otomatis (watchdog)</span><strong id="sWdt">-</strong></div>
+    <div class="kv"><span>Penyebab reset terakhir</span><strong id="sLast">-</strong></div>
+    <div class="kv"><span>OLED</span><strong id="sOled">-</strong></div>
+    <div class="kv"><span>Error I2C</span><strong id="sI2c">-</strong></div>
+    <div class="kv"><span>Balasan web dibuang</span><strong id="sDrop">-</strong></div>
+    <div class="kv"><span>Buffer audio meluap</span><strong id="sOvf">-</strong></div>
+    <div class="kv"><span>Buffer audio kosong</span><strong id="sUnd">-</strong></div>
+    <div class="kv"><span>Frame DSP terlambat</span><strong id="sLate">-</strong></div>
+  </div>
+
+  <!-- ===== v0.6.0: AI Center (tab AI): analyzer, EQ AI, profil IEM, Assistant (Cloud), Auto EQ. ===== -->
+  <div class="card" data-tab="ai" id="aiCardStatus">
+    <div class="card-head"><span>AI CENTER — STATUS</span></div>
+    <div class="kv"><span>Perangkat</span><strong id="aiStDevice">-</strong></div>
+    <div class="kv"><span>Link protokol AI</span><strong id="aiStLink">-</strong></div>
+    <div class="kv"><span>Internet</span><strong id="aiStNet">-</strong></div>
+    <div class="kv"><span>Cloud AI</span><strong id="aiStCloud">-</strong></div>
+    <div class="kv"><span>AI</span><strong id="aiStAi">-</strong></div>
+    <div class="kv"><span>Bit-Perfect</span><strong id="aiStBp">-</strong></div>
+    <div class="kv"><span>Sample rate</span><strong id="aiStSr">-</strong></div>
+    <div class="kv"><span>Proteksi performa</span><strong id="aiStProt">-</strong></div>
+    <div class="kv"><span>Beban DSP</span><strong id="aiStLoad">-</strong></div>
+    <div class="kv"><span>Frame terlambat / underrun</span><strong id="aiStLate">-</strong></div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">DAC tetap bekerja tanpa AI, tanpa HP, dan tanpa internet: musik, DSP, dan EQ manual tidak bergantung pada tab ini.</div></div>
+  </div>
+
+  <div class="card" data-tab="ana">
+    <div class="card-head"><span>AUDIO ANALYZER</span><button class="btn btn-sm" id="aiBtnAna">OFF</button></div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">Status</span><span class="val-tag" id="aiAnaStatus" style="text-align:right">TIDAK AKTIF</span></div>
+      <div class="ctrl-top"><span class="ctrl-name">Interval</span><select id="aiAnaInt" aria-label="Interval analyzer" style="background:#000;color:#fff;border:1px solid #fff;padding:6px;min-height:36px"><option value="100">100 ms</option><option value="200" selected>200 ms</option><option value="250">250 ms</option></select></div>
+    </div>
+    <div class="kv"><span>RMS</span><strong id="aiAnaRms">-</strong></div>
+    <div class="kv"><span>Puncak</span><strong id="aiAnaPeak">-</strong></div>
+    <div class="kv"><span>Crest factor</span><strong id="aiAnaCrest">-</strong></div>
+    <div class="kv"><span>Korelasi stereo</span><strong id="aiAnaCorr">-</strong></div>
+    <div class="kv"><span>Clipping</span><strong id="aiAnaClip">-</strong></div>
+    <div class="kv"><span>Bass</span><span style="flex:1;border:1px solid #444;height:10px;align-self:center"><i id="aiBarBass" style="display:block;height:100%;background:#fff;width:0"></i></span><strong id="aiAnaBass" style="min-width:44px;text-align:right">-</strong></div>
+    <div class="kv"><span>Mid</span><span style="flex:1;border:1px solid #444;height:10px;align-self:center"><i id="aiBarMid" style="display:block;height:100%;background:#fff;width:0"></i></span><strong id="aiAnaMid" style="min-width:44px;text-align:right">-</strong></div>
+    <div class="kv"><span>Treble</span><span style="flex:1;border:1px solid #444;height:10px;align-self:center"><i id="aiBarTre" style="display:block;height:100%;background:#fff;width:0"></i></span><strong id="aiAnaTre" style="min-width:44px;text-align:right">-</strong></div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">Analisis ini mengukur MUSIK yang sedang diputar, bukan respons frekuensi IEM. Pita bass/mid/treble hanya perkiraan kasar (kira-kira &lt;240 Hz, 240 Hz–3,8 kHz, &gt;3,8 kHz). Default OFF; firmware mematikannya sendiri bila beban DSP tinggi atau ada frame terlambat.</div></div>
+  </div>
+
+  <div class="card" data-tab="ai">
+    <div class="card-head"><span>EQ AI — PRATINJAU &amp; TERAPKAN</span><button class="btn btn-sm" id="aiBtnLock">MANUAL OVERRIDE: OFF</button></div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">Sumber proposal saat ini: MANUAL (geser di bawah atau salin EQ aktif). Rekomendasi otomatis dari musik/profil IEM/Cloud AI belum tersedia (Fase 6–8). Terang = proposal, garis = EQ aktif, sumbu ±6 dB.</div></div>
+    <canvas id="aiEqCanvas" width="320" height="110" style="width:100%;height:110px;display:block;border-bottom:1px solid #fff"></canvas>
+    <div class="ctrl-block"><div id="aiEqDiff" style="text-transform:none;word-break:break-word">-</div><div id="aiHeadroom" style="opacity:.8;text-transform:none"></div></div>
+    <div class="ctrl-block">
+      <div class="ctrl-top"><span class="ctrl-name">Adaptation Strength</span><span class="val-tag" id="aiStrengthVal">100%</span></div>
+      <input type="range" id="aiStrength" min="0" max="100" step="5" value="100" aria-label="Adaptation Strength" />
+    </div>
+    <details class="ctrl-block"><summary class="ctrl-name" style="min-height:44px;display:flex;align-items:center">Atur proposal manual (10 band, ±3 dB)</summary>
+      <div class="kv"><span>31 Hz</span><input type="range" id="aiSld0" min="-30" max="30" step="1" value="0" aria-label="Proposal 31 Hz" style="flex:1;margin:0 8px" /><strong id="aiSldv0" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>62 Hz</span><input type="range" id="aiSld1" min="-30" max="30" step="1" value="0" aria-label="Proposal 62 Hz" style="flex:1;margin:0 8px" /><strong id="aiSldv1" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>125 Hz</span><input type="range" id="aiSld2" min="-30" max="30" step="1" value="0" aria-label="Proposal 125 Hz" style="flex:1;margin:0 8px" /><strong id="aiSldv2" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>250 Hz</span><input type="range" id="aiSld3" min="-30" max="30" step="1" value="0" aria-label="Proposal 250 Hz" style="flex:1;margin:0 8px" /><strong id="aiSldv3" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>500 Hz</span><input type="range" id="aiSld4" min="-30" max="30" step="1" value="0" aria-label="Proposal 500 Hz" style="flex:1;margin:0 8px" /><strong id="aiSldv4" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>1 kHz</span><input type="range" id="aiSld5" min="-30" max="30" step="1" value="0" aria-label="Proposal 1 kHz" style="flex:1;margin:0 8px" /><strong id="aiSldv5" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>2 kHz</span><input type="range" id="aiSld6" min="-30" max="30" step="1" value="0" aria-label="Proposal 2 kHz" style="flex:1;margin:0 8px" /><strong id="aiSldv6" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>4 kHz</span><input type="range" id="aiSld7" min="-30" max="30" step="1" value="0" aria-label="Proposal 4 kHz" style="flex:1;margin:0 8px" /><strong id="aiSldv7" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>8 kHz</span><input type="range" id="aiSld8" min="-30" max="30" step="1" value="0" aria-label="Proposal 8 kHz" style="flex:1;margin:0 8px" /><strong id="aiSldv8" style="min-width:48px;text-align:right">0.0</strong></div>
+      <div class="kv"><span>16 kHz</span><input type="range" id="aiSld9" min="-30" max="30" step="1" value="0" aria-label="Proposal 16 kHz" style="flex:1;margin:0 8px" /><strong id="aiSldv9" style="min-width:48px;text-align:right">0.0</strong></div>
+    </details>
+    <div class="ctrl-block" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiBtnCopy">SALIN EQ AKTIF</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiBtnApply">APPLY EQ</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiBtnRestore">RESTORE SEBELUMNYA</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiBtnReset">RESET EQ</button>
+    </div>
+    <div class="ctrl-block" id="aiBpNote" style="display:none;border:1px dashed #fff;padding:8px"></div>
+    <div class="ctrl-block"><div id="aiEqMsg" style="text-transform:none"></div><div class="ctrl-name" style="opacity:.8;text-transform:none">Apply mengirim satu perintah EQ 10 band; firmware memvalidasi tiap nilai (batas MODERATE: ±3,0 dB, boost maks +3,0 dB) dan menolak seluruhnya bila ada yang salah. Manual Override ON mengunci Apply AI; Reset dan Restore tetap tersedia. Bit-Perfect tidak pernah diubah otomatis.</div></div>
+  </div>
+
+  <div class="card" data-tab="ai" id="aiCardProfile">
+    <div class="card-head"><span>PROFIL IEM &amp; TARGET CUSTOM</span><span class="badge" id="aiProfActive">Profil aktif: tidak ada</span></div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">Target suara = CUSTOM (Anda yang menentukan; tidak ada Harman/preset yang dipaksakan). Koreksi IEM HANYA dihitung bila Anda memberi data pengukuran IEM yang lolos pemeriksaan dan Anda konfirmasi. Musik yang diputar bukan pengukuran IEM. Profil disimpan di browser/HP ini, bukan di Flash DAC.</div></div>
+    <div class="ctrl-block"><select id="aiProfSel" aria-label="Pilih profil" style="width:100%;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:44px"></select></div>
+    <div class="ctrl-block"><input id="aiProfName" type="text" maxlength="32" placeholder="Nama profil" aria-label="Nama profil" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none" /></div>
+    <div class="ctrl-block"><input id="aiProfIem" type="text" maxlength="40" placeholder="Nama IEM" aria-label="Nama IEM" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none" /></div>
+    <div class="kv"><span>Bass</span><input type="range" id="aiProfBass" min="-6" max="6" step="0.5" value="0" aria-label="Preferensi Bass" style="flex:1;margin:0 8px" /><strong id="aiProfBassV" style="min-width:48px;text-align:right">0.0</strong></div>
+    <div class="kv"><span>Midrange</span><input type="range" id="aiProfMid" min="-6" max="6" step="0.5" value="0" aria-label="Preferensi Midrange" style="flex:1;margin:0 8px" /><strong id="aiProfMidV" style="min-width:48px;text-align:right">0.0</strong></div>
+    <div class="kv"><span>Treble</span><input type="range" id="aiProfTre" min="-6" max="6" step="0.5" value="0" aria-label="Preferensi Treble" style="flex:1;margin:0 8px" /><strong id="aiProfTreV" style="min-width:48px;text-align:right">0.0</strong></div>
+    <div class="kv"><span>Preamp profil (dB)</span><input id="aiProfPre" type="number" min="-24" max="6" step="0.5" value="0" aria-label="Preamp profil dB" style="width:90px;background:#000;color:#fff;border:1px solid #fff;padding:6px;min-height:36px" /></div>
+    <div class="kv"><span>Kompensasi preamp otomatis (saran)</span><input id="aiProfAutoPre" type="checkbox" checked aria-label="Kompensasi preamp" style="width:22px;height:22px" /></div>
+    <div class="ctrl-block"><div class="ctrl-name">Target custom (baris: frekuensi, dB — relatif)</div><textarea id="aiProfTarget" rows="4" placeholder="31, 0&#10;1000, 0&#10;3000, 4&#10;10000, 0" aria-label="Target custom" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none"></textarea></div>
+    <div class="ctrl-block"><div class="ctrl-name">Pengukuran IEM (CSV: frekuensi, dB)</div><textarea id="aiProfMeas" rows="4" placeholder="tempel hasil pengukuran IEM Anda (min. 24 titik, ≤60 Hz sampai ≥10 kHz)" aria-label="Pengukuran IEM" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none"></textarea></div>
+    <div class="ctrl-block"><input id="aiProfSource" type="text" maxlength="60" placeholder="Sumber pengukuran (mis. rig sendiri / situs)" aria-label="Sumber pengukuran" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none" /></div>
+    <div class="kv"><span>Saya konfirmasi data ini pengukuran IEM ini</span><input id="aiProfMeasOk" type="checkbox" aria-label="Konfirmasi pengukuran" style="width:22px;height:22px" /></div>
+    <div class="ctrl-block"><textarea id="aiProfNotes" rows="2" maxlength="200" placeholder="Catatan" aria-label="Catatan profil" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none"></textarea></div>
+    <div class="ctrl-block"><div id="aiProfAssess" style="text-transform:none;white-space:pre-wrap;word-break:break-word"></div></div>
+    <div class="ctrl-block" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnSave">SIMPAN</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnAct">JADIKAN AKTIF</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnDel">HAPUS</button>
+    </div>
+    <div class="ctrl-block" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnCalc">HITUNG EQ DARI PROFIL</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnPre">TERAPKAN PREAMP</button>
+    </div>
+    <div class="ctrl-block"><div id="aiProfResult" style="text-transform:none;white-space:pre-wrap;word-break:break-word"></div><div id="aiProfMsg" style="text-transform:none"></div><div id="aiProfWarn" style="text-transform:none;opacity:.8"></div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Ekspor / impor profil (JSON)</div><textarea id="aiProfJson" rows="3" aria-label="JSON profil" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:40px;font:inherit;text-transform:none"></textarea></div>
+    <div class="ctrl-block" style="display:flex;gap:8px">
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnExp">EKSPOR</button>
+      <button class="btn btn-sm" style="flex:1;min-height:44px" id="aiProfBtnImp">IMPOR (PROFIL BARU)</button>
+    </div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">Hasil hanya mengisi pratinjau di kartu EQ AI di atas; tidak ada yang dikirim sebelum Anda menekan APPLY EQ. Adaptasi musik (STATIC/ADAPTIVE/HYBRID) ada di kartu AUTO EQ; basisnya adalah isi kartu EQ AI.</div></div>
+  </div>
+
+  <div class="card" data-tab="ai" id="aiCardAutoEq">
+    <div class="card-head"><span>AUTO EQ (ADAPTASI MUSIK)</span></div>
+    <div class="ctrl-block" style="display:flex;gap:8px"><button class="btn btn-sm" style="flex:1;min-height:44px" id="aeBtnOn">AUTO EQ: OFF</button></div>
+    <div class="ctrl-block" style="display:flex;gap:8px"><button class="btn btn-sm" style="flex:1;min-height:44px" id="aeModeSTATIC">STATIC</button><button class="btn btn-sm" style="flex:1;min-height:44px" id="aeModeADAPTIVE">ADAPTIVE</button><button class="btn btn-sm" style="flex:1;min-height:44px" id="aeModeHYBRID">HYBRID</button></div>
+    <div class="ctrl-block"><div class="ctrl-top"><span class="ctrl-name">Adaptation Strength</span><span class="val-tag" id="aeStrengthVal">50%</span></div><input type="range" id="aeStrength" min="0" max="100" step="5" value="50" aria-label="Kekuatan adaptasi" /></div>
+    <div class="ctrl-block"><div class="ctrl-top"><span class="ctrl-name">Interval update</span><span class="val-tag" id="aeIntervalVal">750 ms</span></div><input type="range" id="aeInterval" min="500" max="1000" step="250" value="750" aria-label="Interval update Auto EQ" /></div>
+    <div class="ctrl-block"><div class="ctrl-name">Status</div><div id="aeStatus" style="text-transform:none;white-space:pre-wrap;word-break:break-word">OFF</div></div>
+    <div class="ctrl-block" style="display:flex;gap:8px"><button class="btn btn-sm" style="flex:1;min-height:44px" id="aeBtnPreview">PRATINJAU</button><button class="btn btn-sm" style="flex:1;min-height:44px" id="aeBtnPrevEq" disabled>KEMBALIKAN EQ SEBELUMNYA</button></div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">Basis = isi kartu EQ AI saat Auto EQ dinyalakan (mis. hasil profil IEM). STATIC: hanya basis. ADAPTIVE: hanya adaptasi musik. HYBRID: basis dipertahankan + adaptasi di sisa batas MODERATE (±3 dB, boost ≤ +3 dB). Adaptasi memakai Audio Analyzer (nyalakan manual) dan heuristik keseimbangan bass/mid/treble — bukan model AI dan bukan pengukuran IEM; hasil suara belum diuji dengan pendengaran/pengukuran. Perubahan bertahap (≤ 0,5 dB per langkah), tidak menaikkan level saat klip/puncak tinggi, berhenti sendiri bila EQ diubah manual atau 3 kegagalan beruntun, dan tidak berjalan saat Bit-Perfect (Bit-Perfect tidak diubah). Preamp tidak diubah otomatis: lihat saran headroom di kartu EQ AI.</div></div>
+  </div>
+
+  <div class="card wide" data-tab="ai" id="aiCardChat">
+    <div class="card-head"><span>CHAT AI</span><span class="badge" id="aiChatStatus">-</span></div>
+    <div class="chat-log" id="aiChatLog" role="log" aria-live="polite" aria-label="Percakapan dengan AI"></div>
+    <div class="chat-empty" id="aiChatEmpty"></div>
+    <div class="chat-busy" id="aiChatBusy" role="status" aria-hidden="true"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="aiChatBusyTxt"></span></div>
+    <textarea class="ai-field chat-in" id="aiChatIn" rows="2" maxlength="2000" aria-label="Pesan untuk AI" placeholder="Tulis pesan… (Ctrl+Enter untuk kirim)"></textarea>
+    <div class="chat-btns"><button class="btn btn-sm" id="aiChatSend">KIRIM</button><button class="btn btn-sm" id="aiChatStop" disabled>BATAL</button><button class="btn btn-sm" id="aiChatUndo" disabled>URUNGKAN</button><button class="btn btn-sm" id="aiChatClear">HAPUS RIWAYAT</button></div>
+    <div class="ctrl-block"><div class="ctrl-name chat-fine">AI hanya mengubah lewat kontrol yang sudah ada di perangkat dan semua batasnya diperiksa oleh aplikasi, bukan oleh AI. Perubahan besar menunggu persetujuanmu. Riwayat chat tersimpan di browser ini saja.</div></div>
+  </div>
+
+  <div class="card" data-tab="ai" id="aiCardSettings">
+    <div class="card-head"><span>PENGATURAN AI</span></div>
+    <div class="ctrl-block"><label class="ctrl-name" for="aiSetProvider">Penyedia</label><select class="ai-field" id="aiSetProvider"><option value="bangunweb">BangunWeb (bawaan)</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="custom">Kustom (kompatibel OpenAI)</option></select></div>
+    <div class="ctrl-block"><label class="ctrl-name" for="aiSetMode">Mode kunci</label><select class="ai-field" id="aiSetMode"><option value="server">Kunci di backend</option><option value="byok">Kunci saya (lewat backend)</option><option value="direct">Langsung dari browser (eksperimen)</option></select></div>
+    <div class="ctrl-block"><label class="ctrl-name" for="aiSetKey">Kunci API (hanya di sesi tab ini; hilang saat tab ditutup)</label><input class="ai-field" id="aiSetKey" type="password" autocomplete="off" spellcheck="false" placeholder="tempel kunci lalu tekan Enter/pindah kolom" aria-label="Kunci API" />
+      <div class="chat-keyrow"><span id="aiSetKeyState" class="chat-fine"></span><button class="btn btn-sm" id="aiSetKeyDel" disabled>HAPUS</button></div></div>
+    <div class="ctrl-block"><label class="ctrl-name" for="aiSetBase">Alamat penyedia</label><input class="ai-field" id="aiSetBase" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-label="Alamat penyedia" /></div>
+    <div class="ctrl-block"><label class="ctrl-name" for="aiSetModelSel">Model</label><select class="ai-field" id="aiSetModelSel" aria-label="Pilih model dari daftar"><option value="">— muat daftar atau ketik manual —</option></select>
+      <input class="ai-field chat-gap" id="aiSetModel" type="text" autocomplete="off" spellcheck="false" placeholder="atau ketik nama model (kosong = bawaan backend)" aria-label="Nama model" /></div>
+    <div class="ctrl-block chat-btns"><button class="btn btn-sm" id="aiSetModelsBtn">MUAT MODEL</button><button class="btn btn-sm" id="aiSetTest">TES KONEKSI</button></div>
+    <div class="ctrl-block"><div class="ctrl-name">Hasil</div><div class="chat-fine chat-out" id="aiSetTestOut" role="status"></div></div>
+    <div class="ctrl-block"><div class="chat-fine chat-out" id="aiSetHint"></div><div class="chat-fine">Alamat backend dan token akses diisi di kartu AI ASSISTANT (di bawah).</div></div>
+  </div>
+
+  <div class="card" data-tab="ai" id="aiCardMonitor">
+    <div class="card-head"><span>PEMANTAU KEJADIAN</span></div>
+    <div class="ctrl-block"><div class="chat-fine">Membaca data diagnostik yang sudah dikirim perangkat. Info dan peringatan hanya tampil sebagai toast di aplikasi (tanpa AI). AI dipanggil HANYA untuk masalah KRITIS yang berlanjut, dengan jeda antar-panggilan dan batas per jam. Perubahan yang dipicu kejadian kritis selalu menunggu persetujuanmu.</div></div>
+    <div class="kv"><span>AI darurat (kejadian kritis)</span><input id="monAi" type="checkbox" aria-label="AI darurat" style="width:22px;height:22px" /></div>
+    <div class="kv"><span>Notifikasi sistem (opsional)</span><input id="monNotify" type="checkbox" aria-label="Notifikasi sistem" style="width:22px;height:22px" /></div>
+    <div class="ctrl-block"><div class="chat-fine chat-out" id="monNotifyOut" role="status"></div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Status</div><div class="chat-fine chat-out" id="monStatus" role="status"></div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Kejadian terakhir</div><div class="mon-log" id="monLog"></div></div>
+    <div class="ctrl-block chat-btns"><button class="btn btn-sm" id="monLogClear">HAPUS CATATAN</button></div>
+  </div>
+
+  <div class="card" data-tab="ai">
+    <div class="card-head"><span>AI ASSISTANT</span></div>
+    <div class="kv"><span>Status</span><strong id="aiAsstStatus" style="text-align:right">-</strong></div>
+    <div class="ctrl-block"><div class="ctrl-name">Alamat backend Cloud AI (https)</div><input id="aiAsstUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://…" aria-label="Alamat backend Cloud AI" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:44px;font:inherit;text-transform:none" /></div>
+    <div class="ctrl-block"><div class="ctrl-name">Token akses Cloud AI (ACCESS_TOKEN di server)</div><input id="aiAsstToken" type="password" autocomplete="off" spellcheck="false" placeholder="token akses" aria-label="Token akses Cloud AI" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:44px;font:inherit;text-transform:none" /></div>
+    <div class="ctrl-block" style="display:flex;gap:8px"><button class="btn btn-sm" style="flex:1;min-height:44px" id="aiAsstBtnCheck">PERIKSA KONEKSI</button></div>
+    <div class="ctrl-block"><div class="ctrl-name">Instruksi</div><textarea id="aiAsstIn" rows="2" maxlength="300" aria-label="Instruksi untuk asisten" placeholder="mis. buat bass lebih dalam / vokal lebih jelas / lebih natural" style="width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #fff;padding:8px;min-height:44px;font:inherit;text-transform:none"></textarea></div>
+    <div class="ctrl-block" style="display:flex;gap:8px"><button class="btn btn-sm" style="flex:1;min-height:44px" id="aiAsstBtnSend">KIRIM KE CLOUD AI</button><button class="btn btn-sm" style="flex:1;min-height:44px" id="aiAsstBtnPreview" disabled>PRATINJAUKAN EQ</button></div>
+    <div class="ctrl-block" style="display:flex;gap:8px"><button class="btn btn-sm" style="flex:1;min-height:44px" id="aiAsstBtnClip">CEK CLIPPING (LOKAL)</button><button class="btn btn-sm" style="flex:1;min-height:44px" id="aiAsstBtnDsp">KONDISI DSP (LOKAL)</button></div>
+    <div class="ctrl-block"><div class="ctrl-name">Jawaban</div><div id="aiAsstReply" style="text-transform:none;white-space:pre-wrap;word-break:break-word"></div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Rekomendasi yang dihasilkan</div><pre id="aiAsstRec" style="margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:11px;user-select:text">TIDAK ADA</pre></div>
+    <div class="ctrl-block"><div class="ctrl-name" style="opacity:.8;text-transform:none">Cloud AI hanya menerima fitur ringkas (sample rate, EQ aktif, hasil analyzer, preferensi bass/mid/treble) dan teks instruksi; tidak ada audio, nama profil/IEM, atau catatan. Hasilnya hanya mengisi pratinjau; EQ baru berubah setelah Anda menekan APPLY EQ dan firmware memvalidasinya. Tanpa internet/backend: musik, DSP, dan EQ manual tetap jalan. Tombol LOKAL membaca telemetri perangkat (bukan AI). Kunci API hanya ada di backend, tidak di aplikasi ini.</div></div>
+    <div class="ctrl-block"><div class="ctrl-name">Hasil perintah terakhir</div><pre id="aiLog" style="margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:11px;user-select:text"></pre></div>
+  </div>
+
+</div>
+</main>
+</div>
+
+<div class="toast" id="toast">TERSIMPAN</div>
+
+<script src="./ai_center.js"></script>
+<script src="./iem_profile.js"></script>
+<script src="./assistant.js"></script>
+<script src="./ai_ctrl.js"></script>
+<script src="./ai_chat.js"></script>
+<script src="./kd_monitor.js"></script>
+<script src="./adaptive_eq.js"></script>
+<script src="./eq_curve.js"></script>
+<script src="./spectrum.js"></script>
+<script src="./fx.js"></script>
+<script src="./kd.js"></script>
+<script>
+(() => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  const EQ_CENTERS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const EQ_LABELS  = ['31Hz', '62Hz', '125Hz', '250Hz', '500Hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz'];
+
+  let device = null;
+  let ifaceNum = 0;
+  let epIn = 0;
+  let epOut = 0;
+  let rxActive = false;
+  let vuTimer = null;
+  let vuInFlight = false;
+  let vuSentAtMs = 0;
+  let rxLineBuf = '';
+  let lastUserTxMs = 0;
+  let readErrStreak = 0;
+  let uiConnectedState = null;
+
+  // Timer peak-hold independen untuk kanal L dan R agar tidak saling menimpa
+  let webPeakL = 0, webPeakR = 0;
+  let webPeakHoldTL = 0, webPeakHoldTR = 0;
+
+  // Timer Auto-Save Debounce (3.0 detik setelah berhenti mengotak-atik)
+  const AUTO_SAVE_DELAY_MS = 3000;
+  let autoSaveTimer = null;
+  let autoSaveTickTimer = null;
+  let autoSaveDeadline = 0;
+
+  // Identitas perangkat: cocokkan VID *dan* PID (sebelumnya hanya VID 0x2E8A = Raspberry Pi,
+  // sehingga Pico lain / perangkat RP2040 apa pun ikut tampil & mencoba di-claim).
+  const KNIGHT_VID = 0x2E8A;
+  const KNIGHT_PID = 0x5102;
+  const isKnightDevice = (d) => !!d && d.vendorId === KNIGHT_VID && d.productId === KNIGHT_PID;
+
+  let state = {
+    cpu: 240, sr: 48000, out: 0, test: 0, preset: 0, dirty: 0,
+    names: ['P1:FLAT', 'P2:BASS', 'P3:VOCAL', 'P4:GAMING', 'P5:CUSTOM'],
+    vuEn: 1, vuSens: 100, bootMs: 1500, scr: 0, bri: 80, rot: 0,
+    byp: 0, eqEn: 0, eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    preEn: 0, pre: 0, balEn: 0, bal: 0,
+    cfEn: 0, cf: 35, ngtEn: 0, ngt: 50,
+    limEn: 1, limM: 1, limTh: -10, fadeEn: 1, fadeMs: 40,
+    pen: 1, pab: 1, ps: 1, prs: 0, dm: 0, ld: 0, lv: 0, lp: 0, trip: 0, late: 0, und: 0, srr: 0
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function withTimeout(promise, ms, errMsg) {
+    return new Promise((resolve, reject) => {
+      const tm = setTimeout(() => reject(new Error(errMsg)), ms);
+      promise.then(
+        (val) => { clearTimeout(tm); resolve(val); },
+        (err) => { clearTimeout(tm); reject(err); }
+      );
+    });
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function setConnectionUi(connected) {
+    if (uiConnectedState === connected) return;
+    uiConnectedState = connected;
+    if (window.__kd) { try { window.__kd.emit('conn', { on: !!connected }); } catch (e) {} }   // Fase 5C: pemantau kejadian membaca USB tersambung/putus
+
+    const btn = $('btnConnect');
+    const sub = $('subStatus');
+    const dot = $('statusDot');
+    if (connected) {
+      btn.textContent = 'PUTUSKAN';
+      btn.classList.add('active');
+      sub.textContent = 'TERHUBUNG • KNIGHT-PCM 5102A PICO';
+      sub.classList.add('online');
+      dot.classList.add('online');
+    } else {
+      btn.textContent = 'HUBUNGKAN';
+      btn.classList.remove('active');
+      sub.textContent = 'TERPUTUS • SIAP KONEK WEBUSB';
+      sub.classList.remove('online');
+      dot.classList.remove('online');
+      $('badgeStream').textContent = 'OFFLINE';
+      $('badgeStream').classList.remove('inv');
+    }
+  }
+
+  // ==========================================================================
+  // AUTO-SAVE DEBOUNCE (BEBAS GLITCH: TERTUNDA SAAT 96kHz SEDANG DIPUTAR)
+  // ==========================================================================
+  function resetAutoSaveCountdown() {
+    clearTimeout(autoSaveTimer);
+    clearInterval(autoSaveTickTimer);
+    autoSaveTimer = null;
+
+    const bar = $('autoSaveBar');
+    const st  = $('autoSaveStatus');
+    if (!device || !device.opened) {
+      bar.classList.remove('pending');
+      st.textContent = 'OFFLINE';
+      return;
+    }
+
+    autoSaveDeadline = Date.now() + AUTO_SAVE_DELAY_MS;
+    bar.classList.add('pending');
+    st.textContent = 'MENUNGGU 3.0s...';
+
+    autoSaveTickTimer = setInterval(() => {
+      const rem = Math.max(0, autoSaveDeadline - Date.now());
+      if (rem > 0) {
+        st.textContent = `SINKRON ${(rem / 1000).toFixed(1)}s...`;
+      } else {
+        clearInterval(autoSaveTickTimer);
+      }
+    }, 150);
+
+    autoSaveTimer = setTimeout(() => {
+      clearInterval(autoSaveTickTimer);
+      autoSaveTimer = null;
+      if (device && device.opened) {
+        // Mengirim AUTOSAVE agar firmware menyimpan ke flash tanpa memutus lagu yang sedang diputar
+        // v0.5.7: status menunggu balasan firmware (tersimpan / ditunda), bukan langsung "DISINKRONKAN"
+        sendCmd(`AUTOSAVE ${state.preset + 1}`);
+        st.textContent = 'MENGIRIM...';
+      }
+    }, AUTO_SAVE_DELAY_MS);
+  }
+
+  function markSavedImmediately(label = 'TERSIMPAN') {
+    clearTimeout(autoSaveTimer);
+    clearInterval(autoSaveTickTimer);
+    autoSaveTimer = null;
+    $('autoSaveBar').classList.remove('pending');
+    $('autoSaveStatus').textContent = label;
+  }
+
+  let cmdQueue = Promise.resolve();
+  function sendCmd(cmd, isTelemetry = false) {
+    if (window.__kdTx && !isTelemetry) window.__kdTx(cmd);   // kait tes (tidak aktif di produksi)
+    if (!device || !device.opened) return Promise.resolve();
+    if (!isTelemetry) {
+      lastUserTxMs = Date.now();
+    }
+    const task = cmdQueue.then(async () => {
+      if (!device || !device.opened) return;
+      try {
+        await device.transferOut(epOut, enc.encode(cmd + '\n'));
+      } catch (e) {
+        if (isTelemetry) vuInFlight = false;
+        console.warn('TX err:', e);
+      }
+    });
+    cmdQueue = task;
+    return task;
+  }
+
+  function throttle(fn, ms) {
+    let last = 0, tm = null;
+    return (...args) => {
+      const now = Date.now();
+      clearTimeout(tm);
+      if (now - last >= ms) {
+        last = now;
+        fn(...args);
+      } else {
+        tm = setTimeout(() => { last = Date.now(); fn(...args); }, ms);
+      }
+    };
+  }
+
+  // ==========================================================================
+  // BANGUN 10-BAND SLIDER VERTIKAL ANTI-SCROLL (POINTER EVENTS + TOUCH LOCK)
+  // ==========================================================================
+  // v0.5.7: format ringkas ("0" bukan "0.0"); bila baris > 56 byte (FIFO RX vendor hanya 64 B) kirim per band (EQB)
+  function sendEqAll() {
+    const f = (v) => String(Number(((v || 0) / 10).toFixed(1)));
+    const line = 'EQ ' + state.eq.map(f).join(' ');
+    if (line.length <= 56) { sendCmd(line); return; }
+    state.eq.forEach((v, i) => sendCmd(`EQB ${i + 1} ${f(v)}`));
+  }
+  const sendEqThrottled = throttle(() => { sendEqAll(); }, 45);
+
+  function updateEqVisual(b, db) {
+    const col = document.querySelector(`.eq-col[data-band="${b}"]`);
+    if (!col) return;
+    const clamped = Math.max(-12, Math.min(12, db));
+    const norm = (clamped + 12) / 24;
+    const topPct = (1 - norm) * 100;
+
+    $('eqVal' + b).textContent = fmtDb(clamped);
+    const thumb = col.querySelector('.eq-vthumb');
+    const fill  = col.querySelector('.eq-vfill');
+    thumb.style.top = `${topPct}%`;
+
+    if (clamped >= 0) {
+      fill.style.top = `${topPct}%`;
+      fill.style.height = `${50 - topPct}%`;
+    } else {
+      fill.style.top = '50%';
+      fill.style.height = `${topPct - 50}%`;
+    }
+  }
+
+  const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+  window.addEventListener('kd:theme', () => { drawIemCurve(); });
+
+  function buildEq10Grid() {
+    const grid = $('eqGrid10');
+    grid.innerHTML = '';
+    for (let b = 0; b < 10; b++) {
+      const col = document.createElement('div');
+      col.className = 'eq-col';
+      col.dataset.band = String(b);
+      col.innerHTML = `
+        <div class="eq-db" id="eqVal${b}">0.0</div>
+        <div class="eq-vtrack">
+          <div class="eq-vrail">
+            <div class="eq-vzero"></div>
+            <div class="eq-vfill"></div>
+            <div class="eq-vthumb" style="top:50%;"></div>
+          </div>
+        </div>
+        <div class="eq-freq">${EQ_LABELS[b]}</div>
+      `;
+
+      const track = col.querySelector('.eq-vtrack');
+      let dragging = false;
+
+      const applyFromClientY = (clientY) => {
+        const rect = track.getBoundingClientRect();
+        const pad = 6;
+        const usableH = Math.max(20, rect.height - pad * 2);
+        const relY = Math.max(0, Math.min(usableH, clientY - (rect.top + pad)));
+        const norm = 1 - (relY / usableH);
+        const rawDb = -12 + norm * 24;
+        const stepDb = Math.round(rawDb * 2) / 2;
+
+        if (state.eq[b] !== Math.round(stepDb * 10) || !state.eqEn) {
+          state.eq[b] = Math.round(stepDb * 10);
+          state.eqEn = 1;
+          setToggle($('btnEqToggle'), true);
+          updateEqVisual(b, stepDb);
+          drawIemCurve();
+          sendEqThrottled();
+          resetAutoSaveCountdown();
+        }
+      };
+
+      track.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dragging = true;
+        col.classList.add('dragging');
+        track.setPointerCapture(e.pointerId);
+        applyFromClientY(e.clientY);
+      });
+
+      track.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        applyFromClientY(e.clientY);
+      });
+
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        col.classList.remove('dragging');
+        try { track.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      track.addEventListener('pointerup', stopDrag);
+      track.addEventListener('pointercancel', stopDrag);
+
+      col.querySelector('.eq-db').addEventListener('dblclick', () => {
+        state.eq[b] = 0;
+        updateEqVisual(b, 0);
+        drawIemCurve();
+        sendEqThrottled();
+        resetAutoSaveCountdown();
+      });
+
+      grid.appendChild(col);
+      updateEqVisual(b, 0);
+    }
+  }
+
+  // ==========================================================================
+  // GRAFIK FREQUENCY RESPONSE ALA IEM (20 Hz - 20 kHz, 10-BAND BIQUAD MATCH)
+  // ==========================================================================
+  function calcBiquadMagDb(freq, f0, q, gainDb, fs) {
+    if (Math.abs(gainDb) < 0.05) return 0;
+    if (f0 > fs * 0.45) f0 = fs * 0.45;
+    const A = Math.pow(10, gainDb / 40);
+    const w0 = (2 * Math.PI * f0) / fs;
+    const sn = Math.sin(w0);
+    const cs = Math.cos(w0);
+    const alpha = sn / (2 * q);
+
+    const b0 = 1 + alpha * A;
+    const b1 = -2 * cs;
+    const b2 = 1 - alpha * A;
+    const a0 = 1 + alpha / A;
+    const a1 = -2 * cs;
+    const a2 = 1 - alpha / A;
+
+    const w = (2 * Math.PI * freq) / fs;
+    const cw = Math.cos(w);
+    const sw = Math.sin(w);
+    const c2w = Math.cos(2 * w);
+    const s2w = Math.sin(2 * w);
+
+    const numRe = (b0 + b1 * cw + b2 * c2w) / a0;
+    const numIm = (-b1 * sw - b2 * s2w) / a0;
+    const denRe = 1 + (a1 * cw + a2 * c2w) / a0;
+    const denIm = (-a1 * sw - a2 * s2w) / a0;
+
+    const magSq = (numRe * numRe + numIm * numIm) / Math.max(1e-12, denRe * denRe + denIm * denIm);
+    return 10 * Math.log10(Math.max(1e-12, magSq));
+  }
+
+  function detectIemSignature(gainsDb, eqActive) {
+    if (!eqActive || gainsDb.every((g) => Math.abs(g) < 0.3)) return 'TARGET: FLAT';
+    const subBass = (gainsDb[0] + gainsDb[1]) / 2;
+    const mid     = (gainsDb[4] + gainsDb[5]) / 2;
+    const pinna   = (gainsDb[6] + gainsDb[7]) / 2;
+    const air     = (gainsDb[8] + gainsDb[9]) / 2;
+    if (subBass >= 3 && air >= 3 && mid <= 0) return 'CURVE: V-SHAPE';
+    if (subBass >= 3 && gainsDb[2] >= 1.5 && pinna <= 1) return 'CURVE: BASSHEAD / WARM';
+    if (pinna >= 2.5 && mid >= 1.5 && subBass <= 0) return 'CURVE: VOCAL FORWARD';
+    if (pinna >= 3 && air >= 3 && subBass <= 0) return 'CURVE: BRIGHT / DETAIL';
+    return 'CURVE: CUSTOM IEM';
+  }
+
+  function drawIemCurve() {
+    const canvas = $('frCanvas');
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = canvas.clientWidth || 300;
+    const cssH = canvas.clientHeight || 144;
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const padL = 26;
+    const padR = 8;
+    const padT = 14;
+    const padB = 16;
+    const plotW = cssW - padL - padR;
+    const plotH = cssH - padT - padB;
+    const minF = 20;
+    const maxF = 20000;
+    const logMin = Math.log10(minF);
+    const logSpan = Math.log10(maxF) - logMin;
+    const maxDb = 15;
+
+    const freqToX = (f) => padL + ((Math.log10(f) - logMin) / logSpan) * plotW;
+    const dbToY = (db) => {
+      const clamped = Math.max(-maxDb, Math.min(maxDb, db));
+      return padT + ((maxDb - clamped) / (2 * maxDb)) * plotH;
+    };
+
+    ctx.fillStyle = cv('--cv-bg');
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    const zones = [
+      { f: 35, txt: 'SUB' },
+      { f: 130, txt: 'BASS' },
+      { f: 650, txt: 'MID' },
+      { f: 2800, txt: 'PINNA' },
+      { f: 11500, txt: 'AIR' }
+    ];
+    ctx.fillStyle = cv('--cv-text');
+    ctx.font = '700 8px monospace';
+    ctx.textAlign = 'center';
+    for (const z of zones) {
+      ctx.fillText(z.txt, freqToX(z.f), 9);
+    }
+
+    const dbTicks = [12, 6, 0, -6, -12];
+    ctx.font = '700 8px monospace';
+    ctx.textAlign = 'right';
+    for (const d of dbTicks) {
+      const y = Math.round(dbToY(d)) + 0.5;
+      ctx.beginPath();
+      if (d === 0) {
+        ctx.strokeStyle = cv('--cv-text');
+        ctx.setLineDash([3, 3]);
+      } else {
+        ctx.strokeStyle = cv('--cv-grid');
+        ctx.setLineDash([]);
+      }
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = d === 0 ? cv('--cv-fg') : cv('--cv-text');
+      ctx.fillText((d > 0 ? '+' : '') + d, padL - 4, y + 3);
+    }
+
+    const freqTicks = [
+      { f: 20, lbl: '20' },
+      { f: 50, lbl: '50' },
+      { f: 100, lbl: '100' },
+      { f: 200, lbl: '200' },
+      { f: 500, lbl: '500' },
+      { f: 1000, lbl: '1k' },
+      { f: 2000, lbl: '2k' },
+      { f: 5000, lbl: '5k' },
+      { f: 10000, lbl: '10k' },
+      { f: 20000, lbl: '20k' }
+    ];
+    ctx.textAlign = 'center';
+    for (const t of freqTicks) {
+      const x = Math.round(freqToX(t.f)) + 0.5;
+      ctx.beginPath();
+      ctx.strokeStyle = cv('--cv-grid');
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = cv('--cv-text');
+      ctx.fillText(t.lbl, x, padT + plotH + 11);
+    }
+
+    ctx.strokeStyle = cv('--cv-grid2');
+    ctx.strokeRect(padL + 0.5, padT + 0.5, plotW, plotH);
+
+    const gainsDb = Array.from({ length: 10 }, (_, i) => (state.eq[i] || 0) / 10);
+    const eqActive = !!state.eqEn;
+    $('frProfileTag').textContent = detectIemSignature(gainsDb, eqActive);
+
+    const fs = state.sr || 48000;
+    const steps = 160;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const ratio = i / steps;
+      const f = Math.pow(10, logMin + ratio * logSpan);
+      let totalDb = 0;
+      if (eqActive) {
+        for (let b = 0; b < 10; b++) {
+          totalDb += calcBiquadMagDb(f, EQ_CENTERS[b], 1.414, gainsDb[b], fs);
+        }
+      }
+      pts.push({ x: freqToX(f), y: dbToY(totalDb) });
+    }
+
+    const zeroY = dbToY(0);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, zeroY);
+    for (const p of pts) ctx.lineTo(p.x, p.y);
+    ctx.lineTo(pts[pts.length - 1].x, zeroY);
+    ctx.closePath();
+    ctx.fillStyle = eqActive ? cv('--cv-fill') : cv('--cv-grid');
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+      else ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.strokeStyle = eqActive ? cv('--cv-line') : cv('--cv-text');
+    ctx.lineWidth = eqActive ? 2 : 1.2;
+    if (!eqActive) ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let b = 0; b < 10; b++) {
+      const f = EQ_CENTERS[b];
+      let totalDb = 0;
+      if (eqActive) {
+        for (let k = 0; k < 10; k++) {
+          totalDb += calcBiquadMagDb(f, EQ_CENTERS[k], 1.414, gainsDb[k], fs);
+        }
+      }
+      const nx = freqToX(f);
+      const ny = dbToY(totalDb);
+      ctx.beginPath();
+      ctx.arc(nx, ny, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = eqActive ? cv('--cv-line') : cv('--cv-bg');
+      ctx.fill();
+      ctx.strokeStyle = cv('--cv-line');
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+    if (window.__eqc) window.__eqc.invalidate();
+  }
+
+  window.addEventListener('resize', drawIemCurve);
+
+  // ==========================================================================
+  // KONEKSI WEBUSB (BEBAS HANG CONTROL TRANSFER + TIMEOUT & IN-FLIGHT GUARD)
+  // ==========================================================================
+  async function openTargetDevice(targetDev, silent = false) {
+    try {
+      if (!targetDev.opened) {
+        await withTimeout(targetDev.open(), 2000, 'TIMEOUT BUKA USB');
+      }
+      if (targetDev.configuration === null || targetDev.configuration.configurationValue !== 1) {
+        await withTimeout(targetDev.selectConfiguration(1), 2000, 'TIMEOUT KONFIGURASI USB');
+      }
+
+      let found = false;
+      let altSetting = 0;
+      for (const iface of targetDev.configuration.interfaces) {
+        for (const alt of iface.alternates) {
+          if (alt.interfaceClass === 0xFF) {
+            let candidateIn = 0;
+            let candidateOut = 0;
+            for (const ep of alt.endpoints) {
+              if (ep.direction === 'in') candidateIn = ep.endpointNumber;
+              if (ep.direction === 'out') candidateOut = ep.endpointNumber;
+            }
+            if (candidateIn !== 0 && candidateOut !== 0) {
+              ifaceNum = iface.interfaceNumber;
+              altSetting = alt.alternateSetting;
+              epIn = candidateIn;
+              epOut = candidateOut;
+              found = true;
+              break;
+            }
+          }
+        }
+        if (found) break;
+      }
+      if (!found) throw new Error('Endpoint WebUSB tidak ditemukan');
+
+      try {
+        await withTimeout(targetDev.claimInterface(ifaceNum), 2000, 'TIMEOUT CLAIM IF');
+      } catch (_) {
+        try { await targetDev.close(); } catch (_) {}
+        await sleepMs(160);
+        await withTimeout(targetDev.open(), 2000, 'TIMEOUT RE-OPEN USB');
+        if (targetDev.configuration === null || targetDev.configuration.configurationValue !== 1) {
+          await withTimeout(targetDev.selectConfiguration(1), 2000, 'TIMEOUT KONFIGURASI USB');
+        }
+        await withTimeout(targetDev.claimInterface(ifaceNum), 2000, 'claimInterface gagal');
+      }
+
+      if (altSetting !== 0) {
+        await withTimeout(targetDev.selectAlternateInterface(ifaceNum, altSetting), 1500, 'TIMEOUT ALT IF');
+      }
+
+      // WebUSB: firmware hanya mengirim data setelah host menyatakan "terhubung"
+      // (request kelas 0x22, seperti SET_CONTROL_LINE_STATE). Tanpa ini balasan dibuang.
+      await withTimeout(targetDev.controlTransferOut({
+        requestType: 'class', recipient: 'interface', request: 0x22, value: 0x01, index: ifaceNum
+      }), 1500, 'TIMEOUT LINE-STATE');
+
+      device = targetDev;
+      readErrStreak = 0;
+      rxLineBuf = '';
+      vuInFlight = false;
+      setConnectionUi(true);
+      markSavedImmediately('TERHUBUNG');
+      if (!silent) showToast('TERHUBUNG KE KNIGHT DAC');
+
+      rxActive = true;
+      readLoop();
+      sendCmd('GET_STATE');
+      setTimeout(() => { if (window.__ai && device && device.opened) window.__ai.onConnect(); }, 450);   // setelah GET_STATE
+      setTimeout(() => {
+        if (device && device.opened) sendCmd('GET_STATE');
+      }, 300);
+
+      clearInterval(vuTimer);
+      vuTimer = setInterval(() => {
+        if (!device || !device.opened) return;
+        const now = Date.now();
+        if (now - lastUserTxMs <= 120) return;
+        if (vuInFlight && (now - vuSentAtMs) < 400) return;
+        vuInFlight = true;
+        vuSentAtMs = now;
+        sendCmd('GET_VU', true);
+      }, 85);
+    } catch (err) {
+      if (!silent) {
+        const rawMsg = err?.message || 'DIBATALKAN';
+        const friendlyMsg = rawMsg.includes('claimInterface')
+          ? `IF#${ifaceNum} DIKUNCI TAB LAIN / APLIKASI AUDIO`
+          : rawMsg;
+        showToast('GAGAL: ' + friendlyMsg);
+      }
+      device = null;
+      setConnectionUi(false);
+    }
+  }
+
+  async function connectUsb() {
+    if (device && device.opened) {
+      await disconnectUsb();
+      return;
+    }
+    if (!('usb' in navigator)) {
+      showToast('BROWSER TIDAK MENDUKUNG WEBUSB');
+      return;
+    }
+    try {
+      const picked = await navigator.usb.requestDevice({ filters: [{ vendorId: KNIGHT_VID, productId: KNIGHT_PID }] });
+      await openTargetDevice(picked, false);
+    } catch (err) {
+      const msg = err?.name === 'NotFoundError' ? 'DIBATALKAN' : (err?.message || 'DIBATALKAN');
+      showToast('GAGAL: ' + msg);
+    }
+  }
+
+  async function disconnectUsb(silent = false) {
+    rxActive = false;
+    if (window.__ai) window.__ai.onDisconnect();
+    vuInFlight = false;
+    clearInterval(vuTimer);
+    clearTimeout(autoSaveTimer);
+    clearInterval(autoSaveTickTimer);
+    autoSaveTimer = null;
+    try {
+      if (device && device.opened) {
+        try {
+          await device.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x22, value: 0x00, index: ifaceNum });
+        } catch (_) {}
+        await device.releaseInterface(ifaceNum);
+        await device.close();
+      }
+    } catch (_) {}
+    device = null;
+    setConnectionUi(false);
+    if (!silent) showToast('KONEKSI DIPUTUS');
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (device && device.opened) {
+      try {
+        device.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x22, value: 0x00, index: ifaceNum }).catch(() => {});
+        device.releaseInterface(ifaceNum).catch(() => {});
+        device.close().catch(() => {});
+      } catch (_) {}
+    }
+  });
+
+  navigator.usb?.addEventListener('connect', async (ev) => {
+    if (document.visibilityState === 'visible' && !device && isKnightDevice(ev.device)) {
+      await openTargetDevice(ev.device, true);
+    }
+  });
+
+  navigator.usb?.addEventListener('disconnect', (ev) => {
+    if (device && ev.device === device) {
+      disconnectUsb(true);
+    }
+  });
+
+  window.addEventListener('load', async () => {
+    if ('usb' in navigator && document.visibilityState === 'visible') {
+      try {
+        const paired = await navigator.usb.getDevices();
+        const pico = paired.find(isKnightDevice);
+        if (pico) {
+          await openTargetDevice(pico, true);
+        }
+      } catch (_) {}
+    }
+  });
+
+  async function readLoop() {
+    while (rxActive && device && device.opened) {
+      try {
+        const res = await device.transferIn(epIn, 512);
+        readErrStreak = 0;
+        if (res.data && res.data.byteLength > 0) {
+          rxLineBuf += dec.decode(res.data);
+          let nl;
+          while ((nl = rxLineBuf.indexOf('\n')) >= 0) {
+            const line = rxLineBuf.slice(0, nl).trim();
+            rxLineBuf = rxLineBuf.slice(nl + 1);
+            if (line) handleDeviceLine(line);
+          }
+        }
+      } catch (e) {
+        readErrStreak++;
+        vuInFlight = false;
+        if (!rxActive || !device || !device.opened || readErrStreak > 8) {
+          if (rxActive) disconnectUsb(true);
+          break;
+        }
+        await sleepMs(80);
+      }
+    }
+  }
+
+  let autoSaveDeferred = false;
+  let aiRefAt = 0;
+  function handleDeviceLine(line) {
+    if (line.startsWith('AI:')) { if (window.__ai) window.__ai.onLine(line); return; }   // Fase 5: balasan protokol AI
+    if (!line.startsWith('{')) {
+      // v0.5.7: balasan teks firmware. ERR -> toast (dan dicatat saat restore); status simpan yang jujur.
+      if (line.startsWith('ERR')) {
+        showToast(line.length > 70 ? line.slice(0, 70) + '...' : line);
+        if (restoring) restoreRejects.push(line);
+      } else if (line.indexOf('DITUNDA') >= 0 && line.startsWith('OK')) {
+        autoSaveDeferred = true;
+        $('autoSaveBar').classList.add('pending');
+        $('autoSaveStatus').textContent = 'DITUNDA (MUSIK DIPUTAR)';
+      } else if (line.startsWith('OK: Auto-save tersimpan') || line.startsWith('OK: Tersimpan')) {
+        autoSaveDeferred = false;
+        $('autoSaveBar').classList.remove('pending');
+        $('autoSaveStatus').textContent = 'TERSIMPAN';
+      }
+      return;
+    }
+    try {
+      const msg = JSON.parse(line);
+      if (window.__kd) window.__kd.emit(msg.t, msg);
+      if (msg.t === 'sys') {
+        renderSys(msg);
+      } else if (msg.t === 'state') {
+        const prevSr = state.sr;
+        state = msg;
+        if (Array.isArray(state.eq) && state.eq.length !== 10 && !window.eqWarned) {
+          window.eqWarned = true;
+          alert('Firmware di Pico ' + state.eq.length + ' band, web app 10 band. Flash UF2 yang sesuai.');
+        }
+        if (!Array.isArray(state.eq) || state.eq.length < 10) {
+          const padded = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+          if (Array.isArray(state.eq)) {
+            state.eq.forEach((v, idx) => { if (idx < 10) padded[idx] = v; });
+          }
+          state.eq = padded;
+        }
+        setConnectionUi(true);
+        syncUiFromState();
+        if (prevSr !== state.sr) drawIemCurve();
+        if (window.__ai) window.__ai.refresh();
+        if (window.__kd) window.__kd.emit('stateSynced', state);
+      } else if (msg.t === 'ext') {
+        Object.assign(state, msg);
+        renderExt();
+      } else if (msg.t === 'vu') {
+        vuInFlight = false;
+        if (device && device.opened) {
+          setConnectionUi(true);
+        }
+        updateTelemetry(msg);
+        if (window.__ai && Date.now() - aiRefAt > 700) { aiRefAt = Date.now(); window.__ai.refresh(); }
+      }
+    } catch (_) {}
+  }
+
+  function updateTelemetry(v) {
+    if (autoSaveDeferred && v.dirty === 0) {      // firmware selesai menulis setelah musik berhenti
+      autoSaveDeferred = false;
+      $('autoSaveBar').classList.remove('pending');
+      $('autoSaveStatus').textContent = 'TERSIMPAN';
+    }
+    if (v.ps !== undefined) {
+      state.ps = v.ps; state.dm = v.dm; state.ld = v.ld; state.lv = v.lv; state.lp = v.lp;
+      if (v.pr !== undefined) state.prs = v.pr;
+      renderPerf();
+    }
+    const sens = state.vuSens || 100;
+    const pctL = Math.min(100, (v.l * sens) / 1000);
+    const pctR = Math.min(100, (v.r * sens) / 1000);
+
+    if (pctL >= webPeakL) {
+      webPeakL = pctL;
+      webPeakHoldTL = 12;
+    } else if (webPeakHoldTL > 0) {
+      webPeakHoldTL--;
+    } else {
+      webPeakL = Math.max(0, webPeakL - 3.5);
+    }
+
+    if (pctR >= webPeakR) {
+      webPeakR = pctR;
+      webPeakHoldTR = 12;
+    } else if (webPeakHoldTR > 0) {
+      webPeakHoldTR--;
+    } else {
+      webPeakR = Math.max(0, webPeakR - 3.5);
+    }
+
+    $('vuFillL').style.width = pctL.toFixed(1) + '%';
+    $('vuFillR').style.width = pctR.toFixed(1) + '%';
+    $('vuPeakL').style.left = Math.min(99, webPeakL).toFixed(1) + '%';
+    $('vuPeakR').style.left = Math.min(99, webPeakR).toFixed(1) + '%';
+
+    if (v.sr && v.sr !== state.sr) {
+      state.sr = v.sr;
+      drawIemCurve();
+    }
+
+    const srK = v.test ? '48.0' : (v.sr / 1000).toFixed(1);
+    $('teleRate').textContent = `${v.test ? 24 : srcBits}B / ${srK}k`;
+    $('teleGr').textContent = `-${(v.gr / 10).toFixed(1)} dB`;
+
+    // Refleksikan status penyimpanan flash asli dari firmware saat tidak sedang hitung mundur
+    if (!autoSaveTimer && typeof v.dirty !== 'undefined') {
+      const bar = $('autoSaveBar');
+      const st  = $('autoSaveStatus');
+      if (v.dirty) {
+        bar.classList.add('pending');
+        st.textContent = v.act ? 'TERTUNDA (SAAT PLAY)' : 'MENUNGGU SIMPAN...';
+      } else {
+        bar.classList.remove('pending');
+        st.textContent = 'TERSIMPAN';
+      }
+    }
+
+    const badge = $('badgeStream');
+    if (v.test) {
+      badge.textContent = 'TES 1kHz';
+      badge.classList.add('inv');
+    } else if (v.mute) {
+      badge.textContent = 'USB MUTE';
+      badge.classList.remove('inv');
+    } else if (v.act) {
+      badge.textContent = state.byp ? 'BIT-PERFECT' : 'STREAMING';
+      badge.classList.add('inv');
+    } else {
+      badge.textContent = 'STANDBY';
+      badge.classList.remove('inv');
+    }
+  }
+
+  function setToggle(btn, on, labelOn = 'ON', labelOff = 'OFF') {
+    btn.classList.toggle('active', !!on);
+    btn.textContent = on ? labelOn : labelOff;
+  }
+
+  function fmtDb(v) {
+    return (v > 0 ? '+' : '') + v.toFixed(1);
+  }
+
+  function syncUiFromState() {
+    applyEqMode();
+    $('teleCpu').textContent = `${state.cpu} MHz`;
+    $('badgePreset').textContent = `SLOT ${state.preset + 1}`;
+    $('inpPresetName').value = state.names[state.preset] || '';
+
+    document.querySelectorAll('.preset-btn').forEach((b, i) => {
+      b.textContent = state.names[i] || `P${i + 1}`;
+      b.classList.toggle('active', i === state.preset);
+    });
+
+    setToggle($('btnEqToggle'), state.eqEn);
+    for (let i = 0; i < 10; i++) {
+      const db = (state.eq[i] || 0) / 10;
+      updateEqVisual(i, db);
+    }
+    drawIemCurve();
+
+    setToggle($('btnBypass'), state.byp, 'BYPASS: ON', 'BYPASS: OFF');
+
+    const preDb = state.pre / 10;
+    $('sldPre').value = preDb;
+    $('valPre').textContent = fmtDb(preDb) + ' dB';
+    setToggle($('btnPreEn'), state.preEn);
+
+    const balDb = state.bal / 10;
+    $('sldBal').value = balDb;
+    $('valBal').textContent = fmtDb(balDb) + ' dB';
+    setToggle($('btnBalEn'), state.balEn);
+
+    $('sldCf').value = state.cf;
+    $('valCf').textContent = state.cf + '%';
+    setToggle($('btnCfEn'), state.cfEn);
+
+    $('sldNight').value = state.ngt;
+    $('valNight').textContent = state.ngt + '%';
+    setToggle($('btnNightEn'), state.ngtEn);
+
+    const limModes = ['OFF', 'SOFT', 'HARD'];
+    const curLim = state.limEn ? (limModes[state.limM] || 'SOFT') : 'OFF';
+    document.querySelectorAll('.lim-mode').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === curLim);
+    });
+    const limThDb = state.limTh / 10;
+    $('sldLimTh').value = limThDb;
+    $('valLimTh').textContent = fmtDb(limThDb) + ' dB';
+
+    $('sldFade').value = state.fadeMs;
+    $('valFade').textContent = state.fadeMs + ' ms';
+    setToggle($('btnFadeEn'), state.fadeEn);
+
+    document.querySelectorAll('.out-mode').forEach((b) => {
+      b.classList.toggle('active', (b.dataset.out === 'PWM') === (state.out === 1));
+    });
+    setToggle($('btnTest'), state.test);
+
+    setToggle($('btnVuEn'), state.vuEn);
+    $('sldVuSens').value = state.vuSens;
+    $('valVuSens').textContent = state.vuSens + '%';
+
+    document.querySelectorAll('.boot-ms').forEach((b) => {
+      b.classList.toggle('active', parseInt(b.dataset.ms, 10) === state.bootMs);
+    });
+
+    const scrKeys = ['NORMAL', 'DIM', 'SLEEP', 'OFF'];
+    document.querySelectorAll('.scr-mode').forEach((b) => {
+      b.classList.toggle('active', b.dataset.scr === scrKeys[state.scr]);
+    });
+
+    $('sldBri').value = state.bri;
+    $('valBri').textContent = state.bri + '%';
+    renderPerf();
+    renderExt();
+
+    document.querySelectorAll('.rot-mode').forEach((b) => {
+      b.classList.toggle('active', (parseInt(b.dataset.rot, 10) === 180) === !!state.rot);
+    });
+  }
+
+
+  // ---- Automatic Performance Protection ----
+  const PERF_STATE_TXT  = ['OFF', 'NORMAL', 'WARNING', 'PROTECTION ACTIVE'];
+  const PERF_REASON_TXT = ['NONE', 'DSP LOAD HIGH', 'LATE DSP FRAMES', 'BUFFER FULL', 'BUFFER UNDERRUN', 'MANUAL'];
+  const DSP_MODE_TXT    = ['NORMAL', 'BIT-PERFECT', 'BYPASS (PROTECTION)'];
+
+  function renderPerf() {
+    const known = state.pen !== undefined && state.ps !== undefined;
+    setToggle($('btnProt'), state.pen ? 1 : 0);
+    setToggle($('btnProtByp'), state.pab ? 1 : 0);
+    $('btnProtByp').disabled = !state.pen;
+    $('valSrr').textContent = 'UNAVAILABLE';           // dijelaskan di README/laporan: tidak aman pada jalur UAC2
+    if (!known) {
+      ['valPerf', 'valDspMode', 'valPerfReason', 'valPerfLoad'].forEach((id) => { $(id).textContent = 'N/A'; });
+    } else {
+      $('valPerf').textContent = PERF_STATE_TXT[state.ps] ?? '-';
+      $('valDspMode').textContent = DSP_MODE_TXT[state.dm] ?? '-';
+      $('valPerfReason').textContent = PERF_REASON_TXT[state.prs] ?? '-';
+      if (state.lv) {
+        $('valPerfLoad').textContent = ((state.ld || 0) / 10).toFixed(1) + '% ' + (state.lp ? '(estimasi, DSP dibypass)' : '(terukur)');
+      } else {
+        $('valPerfLoad').textContent = 'TIDAK ADA STREAM';
+      }
+    }
+    $('valPerfSr').textContent = (state.sr / 1000).toFixed(1) + ' kHz';
+    $('btnProtRecover').disabled = !(state.ps === 3);
+  }
+
+  $('btnProt').onclick = () => {
+    state.pen = state.pen ? 0 : 1;
+    sendCmd(`PROT ${state.pen ? 'ON' : 'OFF'}`);
+    renderPerf();
+    resetAutoSaveCountdown();
+    showToast(state.pen ? 'PERFORMANCE PROTECTION ON' : 'PERFORMANCE PROTECTION OFF');
+  };
+  $('btnProtByp').onclick = () => {
+    state.pab = state.pab ? 0 : 1;
+    sendCmd(`PROTBYP ${state.pab ? 'ON' : 'OFF'}`);
+    renderPerf();
+    resetAutoSaveCountdown();
+    showToast(state.pab ? 'AUTO DSP BYPASS ON' : 'AUTO DSP BYPASS OFF');
+  };
+  // ---- v0.5.7: daftar clock valid (algoritma check_sys_clock_khz: refdiv 1, XOSC 12 MHz, VCO 750-1600 MHz,
+  // fbdiv 16-320, postdiv1>=postdiv2 di 1..7). Slider = indeks; indeks 0 = "ikut clock boot" (nilai 0). ----
+  function pllValidKhz(khz) {
+    for (let fb = 320; fb >= 16; fb--) {
+      const vco = fb * 12000;
+      if (vco < 750000 || vco > 1600000) continue;
+      for (let p1 = 7; p1 >= 1; p1--) for (let p2 = p1; p2 >= 1; p2--) {
+        const d = p1 * p2;
+        if (vco % d === 0 && vco / d === khz) return true;
+      }
+    }
+    return false;
+  }
+  const CLK_LIST = [0];                                  // 0 = BOOT
+  for (let m = 100; m <= 312; m++) if (pllValidKhz(m * 1000)) CLK_LIST.push(m);
+  function clkSanitize(v) { v = parseInt(v, 10); return CLK_LIST.indexOf(v) >= 0 ? v : 0; }
+  function fmtMhzFromKhz(k) { return (k % 1000 === 0) ? (k / 1000) + ' MHz' : (k / 1000).toFixed(1).replace('.', ',') + ' MHz'; }
+  function clkLabel(v) { return v === 0 ? 'BOOT' + (state.bkh ? ' (' + fmtMhzFromKhz(state.bkh) + ')' : '') : v + ' MHz'; }
+
+  // ---- v0.4.5: slider auto-kembali + Auto Clock ----
+  const extTimers = {};
+  function extSend(key, cmd) {
+    clearTimeout(extTimers[key]);
+    extTimers[key] = setTimeout(() => sendCmd(cmd), 250);
+  }
+  function renderExt() {
+    if (state.ver) $('fwVer').textContent = 'v' + state.ver;
+    if (state.ra !== undefined) {
+      setToggle($('btnProtAuto'), state.ra ? 1 : 0);
+      $('sldProtRec').disabled = !state.ra;
+    }
+    if (state.rc !== undefined) {
+      $('sldProtRec').value = state.rc;
+      $('valProtRec').textContent = state.rc + '%';
+    }
+    if (state.cA !== undefined) {
+      setToggle($('btnClkAuto'), state.cA ? 1 : 0);
+      [['441', 'c441'], ['48', 'c48'], ['96', 'c96']].forEach(([k, f]) => {
+        const v = clkSanitize(state[f]);
+        $('sldClk' + k).min = 0; $('sldClk' + k).max = CLK_LIST.length - 1;
+        $('sldClk' + k).value = CLK_LIST.indexOf(v);
+        $('valClk' + k).textContent = clkLabel(v);
+      });
+      $('valClkNow').textContent = state.ckh ? fmtMhzFromKhz(state.ckh) : state.clk + ' MHz';
+    }
+    if (state.sm !== undefined) {
+      $('btnSafeMode').textContent = 'MODE AMAN 240 MHz: ' + (state.sm ? 'ON' : 'OFF');
+      $('btnSafeMode').classList.toggle('active', !!state.sm);
+    }
+  }
+  $('btnProtAuto').onclick = () => {
+    state.ra = state.ra ? 0 : 1;
+    sendCmd(`PROTAUTO ${state.ra ? 'ON' : 'OFF'}`);
+    renderExt();
+    resetAutoSaveCountdown();
+    showToast(state.ra ? 'AUTO-KEMBALI ON' : 'AUTO-KEMBALI OFF (MANUAL)');
+  };
+  $('sldProtRec').oninput = () => {
+    state.rc = parseInt($('sldProtRec').value, 10);
+    $('valProtRec').textContent = state.rc + '%';
+    extSend('rc', `PROTREC ${state.rc}`);
+    resetAutoSaveCountdown();
+  };
+  $('btnClkAuto').onclick = () => {
+    state.cA = state.cA ? 0 : 1;
+    sendCmd(`CLK ${state.cA ? 'ON' : 'OFF'}`);
+    renderExt();
+    resetAutoSaveCountdown();
+    showToast(state.cA ? 'AUTO CLOCK ON' : 'AUTO CLOCK OFF');
+  };
+  [['441', 'c441'], ['48', 'c48'], ['96', 'c96']].forEach(([k, f]) => {
+    $('sldClk' + k).oninput = () => {
+      const v = CLK_LIST[parseInt($('sldClk' + k).value, 10)] || 0;   // snap: hanya nilai valid
+      state[f] = v;
+      $('valClk' + k).textContent = clkLabel(v);
+      extSend('clk' + k, `CLK ${k} ${v === 0 ? 'BOOT' : v}`);
+      resetAutoSaveCountdown();
+    };
+  });
+  $('btnClkBoot').onclick = () => {
+    state.cA = 0; state.c441 = state.c48 = state.c96 = 0;
+    sendCmd('CLK BOOT');
+    renderExt();
+    resetAutoSaveCountdown();
+    showToast('KEMBALI KE CLOCK BOOT');
+  };
+  $('btnSafeMode').onclick = () => {
+    const turnOn = !state.sm;
+    if (turnOn && !confirm('Mode Aman: boot berikutnya TANPA overclock (240 MHz). Berlaku setelah cabut-colok. Nyalakan?')) return;
+    state.sm = turnOn ? 1 : 0;
+    sendCmd(`SAFE ${turnOn ? 'ON' : 'OFF'}`);
+    renderExt();
+    showToast(turnOn ? 'MODE AMAN ON (CABUT-COLOK UNTUK BERLAKU)' : 'MODE AMAN OFF (OVERCLOCK LAGI SAAT BOOT)');
+  };
+
+  $('btnProtRecover').onclick = () => {
+    sendCmd('PROT RECOVER');
+    showToast('DSP DIKEMBALIKAN KE NORMAL (DIPANTAU ULANG)');
+  };
+
+  // EVENT HANDLERS
+  $('btnConnect').onclick = connectUsb;
+
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const idx = parseInt(btn.dataset.slot, 10);
+      sendCmd('P' + (idx + 1));
+      setTimeout(() => sendCmd('GET_STATE'), 45);
+      resetAutoSaveCountdown();
+      showToast('MEMUAT ' + (state.names[idx] || 'P' + (idx + 1)));
+    };
+  });
+
+  $('btnRename').onclick = () => {
+    const raw = $('inpPresetName').value
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^A-Z0-9:_-]/g, '')
+      .slice(0, 9);
+    if (!raw) {
+      showToast('NAMA PRESET TIDAK VALID');
+      return;
+    }
+    const slot = state.preset + 1;
+    $('inpPresetName').value = raw;
+    sendCmd(`NAME ${slot} ${raw}`);
+    setTimeout(() => sendCmd('GET_STATE'), 45);
+    resetAutoSaveCountdown();
+    showToast(`NAMA SLOT ${slot} DIPERBARUI`);
+  };
+
+  $('btnSaveFlash').onclick = () => {
+    sendCmd(`SAVE ${state.preset + 1}`);
+    markSavedImmediately('TERSIMPAN');
+    showToast(`TERSIMPAN KE FLASH SLOT ${state.preset + 1}`);
+  };
+
+  $('btnDeletePreset').onclick = () => {
+    const slot = state.preset + 1;
+    sendCmd(`DEL ${slot}`);
+    setTimeout(() => sendCmd('GET_STATE'), 60);
+    markSavedImmediately('DIHAPUS KE DEFAULT');
+    showToast(`SLOT ${slot} DIHAPUS KE DEFAULT`);
+  };
+
+  $('btnResetAll').onclick = () => {
+    sendCmd('RESET');
+    setTimeout(() => sendCmd('GET_STATE'), 70);
+    markSavedImmediately('SEMUA DIRESET');
+    showToast('SEMUA PRESET DIRESET');
+  };
+
+  $('btnExportJson').onclick = () => {
+    const blob = new Blob([JSON.stringify({ ...state, fwVersion: state.ver || '', backupFormat: 2 }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'knight-dac-10band-backup.json';
+    a.click();
+    showToast('BACKUP JSON DIUNDUH');
+  };
+
+  $('btnImportJson').onclick = () => $('fileImport').click();
+  let restoreRejects = [], restoring = false;
+  $('fileImport').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      restoreRejects = []; restoring = true;
+      if (data.fwVersion && state.ver && data.fwVersion !== state.ver) {
+        showToast(`Backup dari firmware v${data.fwVersion}, perangkat v${state.ver}`);
+      }
+      state = { ...state, ...data };
+      if (!Array.isArray(state.eq) || state.eq.length < 10) {
+        const padded = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        if (Array.isArray(state.eq)) state.eq.forEach((v, i) => { if (i < 10) padded[i] = v; });
+        state.eq = padded;
+      }
+      const targetSlot = Math.max(0, Math.min(4, parseInt(state.preset, 10) || 0));
+      state.preset = targetSlot;
+      syncUiFromState();
+
+      const restoreCmds = [];
+      restoreCmds.push(`P${targetSlot + 1}`);
+      if (Array.isArray(data.names)) {
+        data.names.forEach((nm, idx) => {
+          if (idx < 5 && nm) {
+            const cleanNm = String(nm).trim().toUpperCase().replace(/\s+/g, '_').replace(/[^A-Z0-9:_-]/g, '').slice(0, 9);
+            if (cleanNm) restoreCmds.push(`NAME ${idx + 1} ${cleanNm}`);
+          }
+        });
+      }
+      state.eq.forEach((v, i) => restoreCmds.push(`EQB ${i + 1} ${String(Number(((v || 0) / 10).toFixed(1)))}`));
+      restoreCmds.push(`EQ ${state.eqEn ? 'ON' : 'OFF'}`);
+      restoreCmds.push(`PRE ${(state.pre / 10).toFixed(1)}`);
+      restoreCmds.push(`PRE ${state.preEn ? 'ON' : 'OFF'}`);
+      restoreCmds.push(`BAL ${(state.bal / 10).toFixed(1)}`);
+      restoreCmds.push(`BAL ${state.balEn ? 'ON' : 'OFF'}`);
+      restoreCmds.push(`CF ${state.cf}`);
+      restoreCmds.push(`CF ${state.cfEn ? 'ON' : 'OFF'}`);
+      restoreCmds.push(`NIGHT ${state.ngt}`);
+      restoreCmds.push(`NIGHT ${state.ngtEn ? 'ON' : 'OFF'}`);
+      const limModes = ['OFF', 'SOFT', 'HARD'];
+      restoreCmds.push(`LIM ${state.limEn ? (limModes[state.limM] || 'SOFT') : 'OFF'}`);
+      restoreCmds.push(`LIMTH ${(state.limTh / 10).toFixed(1)}`);
+      restoreCmds.push(`FADE ${state.fadeMs}`);
+      restoreCmds.push(`FADE ${state.fadeEn ? 'ON' : 'OFF'}`);
+      restoreCmds.push(`BYP ${state.byp ? 'ON' : 'OFF'}`);
+      if (state.pen !== undefined) {
+        restoreCmds.push(`PROTBYP ${state.pab ? 'ON' : 'OFF'}`);
+        restoreCmds.push(`PROT ${state.pen ? 'ON' : 'OFF'}`);
+      }
+      if (state.rc !== undefined) restoreCmds.push(`PROTREC ${state.rc}`);
+      if (state.ra !== undefined) restoreCmds.push(`PROTAUTO ${state.ra ? 'ON' : 'OFF'}`);
+      if (state.cA !== undefined) {
+        // v0.5.7: nilai clock dari backup lama (mis. 307) divalidasi; yang tidak valid diganti BOOT dan dicatat
+        [['441', 'c441'], ['48', 'c48'], ['96', 'c96']].forEach(([k, f]) => {
+          const raw = parseInt(state[f], 10);
+          const ok = clkSanitize(raw);
+          if (ok !== raw) restoreRejects.push(`CLK ${k} ${raw} tidak valid -> BOOT`);
+          state[f] = ok;
+          restoreCmds.push(`CLK ${k} ${ok === 0 ? 'BOOT' : ok}`);
+        });
+        restoreCmds.push(`CLK ${state.cA ? 'ON' : 'OFF'}`);
+      }
+      restoreCmds.push(`OUT ${state.out === 1 ? 'PWM' : 'PCM'}`);
+      restoreCmds.push(`VU ${state.vuEn ? 'ON' : 'OFF'}`);
+      restoreCmds.push(`VUSENS ${state.vuSens}`);
+      restoreCmds.push(`BOOTMS ${state.bootMs}`);
+      const scrKeys = ['NORMAL', 'DIM', 'SLEEP', 'OFF'];
+      restoreCmds.push(`SCR ${scrKeys[state.scr] || 'NORMAL'}`);
+      restoreCmds.push(`BRI ${state.bri}`);
+      restoreCmds.push(`ROT ${state.rot ? 180 : 0}`);
+
+      for (const cmd of restoreCmds) {
+        await sendCmd(cmd);
+        await sleepMs(18);
+      }
+      await sendCmd('GET_STATE');
+      await sleepMs(500);                                  // beri waktu balasan "ERR" terakhir
+      restoring = false;
+      resetAutoSaveCountdown();
+      showToast(restoreRejects.length ? `RESTORE SELESAI, ${restoreRejects.length} PERINTAH DITOLAK/DIGANTI` : 'RESTORE JSON DITERAPKAN');
+      if (restoreRejects.length) console.warn('Restore - ditolak/diganti:', restoreRejects);
+    } catch (_) {
+      restoring = false;
+      showToast('FILE JSON TIDAK VALID');
+    }
+    e.target.value = '';
+  };
+
+  $('btnEqToggle').onclick = () => {
+    state.eqEn = state.eqEn ? 0 : 1;
+    setToggle($('btnEqToggle'), state.eqEn);
+    drawIemCurve();
+    sendCmd(`EQ ${state.eqEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  $('btnEqFlat').onclick = () => {
+    state.eq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    state.eqEn = 0;
+    syncUiFromState();
+    sendCmd('EQ FLAT');
+    resetAutoSaveCountdown();
+    showToast('10-BAND EQ FLAT');
+  };
+
+  // DSP HANDLERS
+  $('btnBypass').onclick = () => {
+    state.byp = state.byp ? 0 : 1;
+    setToggle($('btnBypass'), state.byp, 'BYPASS: ON', 'BYPASS: OFF');
+    sendCmd(`BYP ${state.byp ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  const sendPre = throttle((db) => sendCmd(`PRE ${db.toFixed(1)}`), 45);
+  $('sldPre').oninput = () => {
+    const db = parseFloat($('sldPre').value);
+    state.pre = Math.round(db * 10);
+    state.preEn = db !== 0 ? 1 : 0;
+    $('valPre').textContent = fmtDb(db) + ' dB';
+    setToggle($('btnPreEn'), state.preEn);
+    sendPre(db);
+    resetAutoSaveCountdown();
+  };
+  $('btnPreEn').onclick = () => {
+    state.preEn = state.preEn ? 0 : 1;
+    setToggle($('btnPreEn'), state.preEn);
+    sendCmd(`PRE ${state.preEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  const sendBal = throttle((db) => sendCmd(`BAL ${db.toFixed(1)}`), 45);
+  $('sldBal').oninput = () => {
+    const db = parseFloat($('sldBal').value);
+    state.bal = Math.round(db * 10);
+    state.balEn = db !== 0 ? 1 : 0;
+    $('valBal').textContent = fmtDb(db) + ' dB';
+    setToggle($('btnBalEn'), state.balEn);
+    sendBal(db);
+    resetAutoSaveCountdown();
+  };
+  $('btnBalEn').onclick = () => {
+    state.balEn = state.balEn ? 0 : 1;
+    setToggle($('btnBalEn'), state.balEn);
+    sendCmd(`BAL ${state.balEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  const sendCf = throttle((v) => sendCmd(`CF ${v}`), 45);
+  $('sldCf').oninput = () => {
+    const v = parseInt($('sldCf').value, 10);
+    state.cf = v;
+    state.cfEn = 1;
+    $('valCf').textContent = v + '%';
+    setToggle($('btnCfEn'), true);
+    sendCf(v);
+    resetAutoSaveCountdown();
+  };
+  $('btnCfEn').onclick = () => {
+    state.cfEn = state.cfEn ? 0 : 1;
+    setToggle($('btnCfEn'), state.cfEn);
+    sendCmd(`CF ${state.cfEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  const sendNight = throttle((v) => sendCmd(`NIGHT ${v}`), 45);
+  $('sldNight').oninput = () => {
+    const v = parseInt($('sldNight').value, 10);
+    state.ngt = v;
+    state.ngtEn = 1;
+    $('valNight').textContent = v + '%';
+    setToggle($('btnNightEn'), true);
+    sendNight(v);
+    resetAutoSaveCountdown();
+  };
+  $('btnNightEn').onclick = () => {
+    state.ngtEn = state.ngtEn ? 0 : 1;
+    setToggle($('btnNightEn'), state.ngtEn);
+    sendCmd(`NIGHT ${state.ngtEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  document.querySelectorAll('.lim-mode').forEach((btn) => {
+    btn.onclick = () => {
+      const m = btn.dataset.mode;
+      state.limEn = m === 'OFF' ? 0 : 1;
+      state.limM = m === 'HARD' ? 2 : (m === 'SOFT' ? 1 : 0);
+      document.querySelectorAll('.lim-mode').forEach((b) => b.classList.toggle('active', b === btn));
+      sendCmd(`LIM ${m}`);
+      resetAutoSaveCountdown();
+    };
+  });
+
+  const sendLimTh = throttle((db) => sendCmd(`LIMTH ${db.toFixed(1)}`), 45);
+  $('sldLimTh').oninput = () => {
+    const db = parseFloat($('sldLimTh').value);
+    state.limTh = Math.round(db * 10);
+    if (!state.limEn || state.limM === 0) {
+      state.limEn = 1;
+      state.limM = 1;
+      document.querySelectorAll('.lim-mode').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'SOFT'));
+      sendCmd('LIM SOFT');
+    }
+    $('valLimTh').textContent = fmtDb(db) + ' dB';
+    sendLimTh(db);
+    resetAutoSaveCountdown();
+  };
+
+  const sendFade = throttle((ms) => sendCmd(`FADE ${ms}`), 45);
+  $('sldFade').oninput = () => {
+    const ms = parseInt($('sldFade').value, 10);
+    state.fadeMs = ms;
+    state.fadeEn = 1;
+    $('valFade').textContent = ms + ' ms';
+    setToggle($('btnFadeEn'), true);
+    sendFade(ms);
+    resetAutoSaveCountdown();
+  };
+  $('btnFadeEn').onclick = () => {
+    state.fadeEn = state.fadeEn ? 0 : 1;
+    setToggle($('btnFadeEn'), state.fadeEn);
+    sendCmd(`FADE ${state.fadeEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  // HARDWARE & OLED HANDLERS
+  document.querySelectorAll('.out-mode').forEach((btn) => {
+    btn.onclick = () => {
+      const out = btn.dataset.out;
+      state.out = out === 'PWM' ? 1 : 0;
+      document.querySelectorAll('.out-mode').forEach((b) => b.classList.toggle('active', b === btn));
+      sendCmd(`OUT ${out}`);
+      resetAutoSaveCountdown();
+    };
+  });
+
+  $('btnTest').onclick = () => {
+    state.test = state.test ? 0 : 1;
+    setToggle($('btnTest'), state.test);
+    sendCmd(`TEST ${state.test ? 'ON' : 'OFF'}`);
+  };
+
+  $('btnVuEn').onclick = () => {
+    state.vuEn = state.vuEn ? 0 : 1;
+    setToggle($('btnVuEn'), state.vuEn);
+    sendCmd(`VU ${state.vuEn ? 'ON' : 'OFF'}`);
+    resetAutoSaveCountdown();
+  };
+
+  const sendVuSens = throttle((s) => sendCmd(`VUSENS ${s}`), 45);
+  $('sldVuSens').oninput = () => {
+    const s = parseInt($('sldVuSens').value, 10);
+    state.vuSens = s;
+    $('valVuSens').textContent = s + '%';
+    sendVuSens(s);
+    resetAutoSaveCountdown();
+  };
+
+  document.querySelectorAll('.boot-ms').forEach((btn) => {
+    btn.onclick = () => {
+      const ms = parseInt(btn.dataset.ms, 10);
+      state.bootMs = ms;
+      document.querySelectorAll('.boot-ms').forEach((b) => b.classList.toggle('active', b === btn));
+      sendCmd(`BOOTMS ${ms}`);
+      resetAutoSaveCountdown();
+      showToast(ms === 0 ? 'LOGO BOOT DIMATIKAN' : `LOGO BOOT ${(ms / 1000).toFixed(1)} DETIK`);
+    };
+  });
+
+  document.querySelectorAll('.scr-mode').forEach((btn) => {
+    btn.onclick = () => {
+      const scr = btn.dataset.scr;
+      const idxMap = { NORMAL: 0, DIM: 1, SLEEP: 2, OFF: 3 };
+      state.scr = idxMap[scr] ?? 0;
+      document.querySelectorAll('.scr-mode').forEach((b) => b.classList.toggle('active', b === btn));
+      sendCmd(`SCR ${scr}`);
+      resetAutoSaveCountdown();
+    };
+  });
+
+  $('btnWake').onclick = () => {
+    sendCmd('WAKE');
+    showToast(state.scr === 3 ? 'LAYAR NYALA SEMENTARA (MODE MATI)' : 'LAYAR OLED DIAKTIFKAN');
+  };
+
+  const sendBri = throttle((b) => sendCmd(`BRI ${b}`), 45);
+  $('sldBri').oninput = () => {
+    const b = parseInt($('sldBri').value, 10);
+    state.bri = b;
+    $('valBri').textContent = b + '%';
+    sendBri(b);
+    resetAutoSaveCountdown();
+  };
+
+  document.querySelectorAll('.rot-mode').forEach((btn) => {
+    btn.onclick = () => {
+      const rot = parseInt(btn.dataset.rot, 10);
+      state.rot = rot === 180 ? 1 : 0;
+      document.querySelectorAll('.rot-mode').forEach((b) => b.classList.toggle('active', b === btn));
+      sendCmd(`ROT ${rot}`);
+      resetAutoSaveCountdown();
+    };
+  });
+
+  // ---- tab, grafik beban core, diagnosa ----
+  let curTab = 'ovw';
+  const PAGE_TITLES = { ovw: 'Overview', ctl: 'Audio Control', eq: 'Equalizer', ana: 'Audio Analyzer', vu: 'VU Meter', sys: 'System Monitoring', oled: 'OLED Configuration', pre: 'Presets', prot: 'Performance Protection', dev: 'Device Information', adv: 'Advanced Settings', ai: 'AI Center' };
+  function showTab(t) {
+    curTab = t;
+    document.querySelectorAll('.card, .kpis').forEach((c) => c.classList.toggle('show', c.dataset.tab === t));
+    document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.go === t));
+    $('pageTitle').textContent = PAGE_TITLES[t] || t;
+    document.body.classList.remove('menu-open');
+    try { localStorage.setItem('kd.page', t); } catch (e) {}
+    if (t === 'eq') drawIemCurve();
+    if ((t === 'ai' || t === 'ana') && window.__ai) window.__ai.refresh();
+    if (window.__kd) window.__kd.emit('page', t);
+  }
+  $('btnMenu').onclick = () => document.body.classList.toggle('menu-open');
+  document.addEventListener('click', (e) => { if (document.body.classList.contains('menu-open') && !e.target.closest('#side') && e.target.id !== 'btnMenu') document.body.classList.remove('menu-open'); });
+  document.querySelectorAll('#nav button').forEach((b) => { b.onclick = () => showTab(b.dataset.go); });
+
+  let srcBits = 24;
+  const hist = [];
+  let lastSys = null;
+  $('btnCopyDiag').onclick = async () => {
+    const rep = {
+      firmware: state.ver, clock_aktual_kHz: state.ckh, clock_boot_kHz: state.bkh, mode_aman: state.sm,
+      auto_clock: state.cA, sample_rate: state.sr, sistem: lastSys,
+      proteksi: { ps: state.ps, dm: state.dm, ld: state.ld, lv: state.lv, lp: state.lp }
+    };
+    const txt = JSON.stringify(rep, null, 2);
+    try { await navigator.clipboard.writeText(txt); showToast('LAPORAN DIAGNOSA DISALIN'); }
+    catch (_) { prompt('Salin laporan diagnosa:', txt); }
+  };
+  function renderSys(s) {
+    lastSys = s;
+    srcBits = s.bits || 24;
+    $('aKbps').textContent = s.kbs ? Math.round(state.sr * srcBits * 2 / 1000) + ' kbps (' + srcBits + '-bit)' : '-';
+    $('aKbs').textContent = s.kbs ? s.kbs + ' KB/s' : '-';
+    hist.push([s.c0 / 10, s.c1 / 10]);
+    if (hist.length > 60) hist.shift();
+    $('m0').textContent = (s.m0 || '-') + ' MHz';
+    $('m1').textContent = (s.m1 || '-') + ' MHz';
+    $('c0').textContent = Math.round(s.c0 / 10) + '%';
+    $('c1').textContent = Math.round(s.c1 / 10) + '%';
+    const g = $('cpuCanvas').getContext('2d');
+    g.clearRect(0, 0, 500, 110);
+    g.strokeStyle = cv('--cv-fg'); g.lineWidth = 2;
+    [0, 1].forEach((k) => {
+      g.setLineDash(k ? [] : [6, 5]);
+      g.beginPath();
+      hist.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](i * 500 / 59, 108 - v[k] * 1.06));
+      g.stroke();
+    });
+    const up = s.up, why = s.crumb === 200 ? 'Crash (HardFault) di 0x' + s.pc.toString(16)
+      : s.crumb === 99 ? 'Core 1 macet' : s.wdt ? 'Core 0 macet, tahap ' + s.crumb : 'Tidak ada';
+    const val = {
+      sHz: Math.floor(up / 3600) + 'j ' + Math.floor(up / 60) % 60 + 'm ' + up % 60 + 'd',
+      sTemp: s.temp + ' °C', sHeap: (s.heap / 1024).toFixed(0) + ' KB', sWdt: s.wdt + ' kali', sLast: why,
+      sOled: s.oled ? 'Terdeteksi (init ' + s.oinit + 'x)' : 'Tidak terdeteksi, cek kabel',
+      sI2c: s.i2c, sDrop: s.drop, sOvf: s.ovf, sUnd: s.und, sLate: s.late
+    };
+    Object.keys(val).forEach((k) => { $(k).textContent = val[k]; });
+    $('sysHealth').textContent = !s.oled ? 'Cek OLED' : s.wdt ? 'Pernah reset' : 'Sehat';
+  }
+  setInterval(() => { if (device && device.opened) sendCmd('GET_SYS', true); }, 1000);
+
+  buildEq10Grid();
+  // ---- Fase 5: AI Center (ai_center.js). Bila skrip gagal dimuat, tab AI kosong dan PWA lama tetap berfungsi. ----
+  try {
+    window.__ai = window.KnightAI ? window.KnightAI.mountUi({
+      $, getState: () => state, sendCmd,
+      isConnected: () => !!(device && device.opened),
+      isVisible: () => !document.hidden && (curTab === 'ai' || curTab === 'ana'),
+      online: () => navigator.onLine !== false
+    }) : null;
+    window.addEventListener('online', () => window.__ai && window.__ai.refresh());
+    window.addEventListener('offline', () => window.__ai && window.__ai.refresh());
+  } catch (e) { window.__ai = null; console.warn('AI Center gagal dimuat:', e); }
+  // ---- Fase 6: Profil IEM & Target Custom (iem_profile.js). Gagal dimuat -> kartu profil kosong, PWA lain tetap berfungsi. ----
+  try {
+    let ls = null; try { ls = window.localStorage; ls.getItem('knightdac.__probe'); } catch (e) { ls = null; }
+    window.__prof = (window.KnightProfile && window.__ai) ? window.KnightProfile.mountProfileUi({
+      $, storage: ls, getState: () => state,
+      setProposal: (g, n) => window.__ai.setProposal(g, n), applyPreamp: (db) => window.__ai.applyPreamp(db), getPolicy: () => window.__ai.getPolicy(),
+      onChange: () => {}
+    }) : null;
+  } catch (e) { window.__prof = null; console.warn('Profil IEM gagal dimuat:', e); }
+  // ---- Fase 7: Cloud AI Assistant (assistant.js). Gagal dimuat -> kartu asisten tanpa fungsi, PWA lain tetap berfungsi. ----
+  try {
+    let ls2 = null; try { ls2 = window.localStorage; ls2.getItem('knightdac.__probe'); } catch (e) { ls2 = null; }
+    let ss2 = null; try { ss2 = window.sessionStorage; ss2.getItem('knightdac.__probe'); } catch (e) { ss2 = null; }   // token akses: hanya sesi tab
+    window.__asst = (window.KnightAssistant && window.__ai) ? window.KnightAssistant.mountAssistant({
+      $, ai: window.__ai, getState: () => state, storage: ls2, secretStorage: ss2, online: () => navigator.onLine !== false,
+      fetch: (u, i) => window.fetch(u, i), setTimer: (f, ms) => setTimeout(f, ms), clearTimer: (t) => clearTimeout(t),
+      getPrefs: () => (window.__prof && window.__prof.getActivePrefs) ? window.__prof.getActivePrefs() : null
+    }) : null;
+  } catch (e) { window.__asst = null; console.warn('Asisten Cloud AI gagal dimuat:', e); }
+  // ---- Fase 8: Auto EQ (adaptive_eq.js). Gagal dimuat -> kartu kosong, PWA lain tetap berfungsi. ----
+  try {
+    window.__autoeq = (window.KnightAutoEq && window.__ai) ? window.KnightAutoEq.mountAutoEqUi({
+      $, ai: window.__ai, getState: () => state, sendCmd, isConnected: () => !!(device && device.opened),
+      setTimer: (f, ms) => setTimeout(f, ms), clearTimer: (t) => clearTimeout(t), now: () => Date.now()
+    }) : null;
+    window.addEventListener('beforeunload', () => { try { window.__autoeq && window.__autoeq.ctl.turnOff(); } catch (e) {} });
+  } catch (e) { window.__autoeq = null; console.warn('Auto EQ gagal dimuat:', e); }
+  // ---- v0.7.0: jembatan ke kd.js (tema, knob, VU, OLED, ringkasan). Gagal dimuat -> UI lama tetap berfungsi. ----
+  const kdBus = {};
+  window.__kd = {
+    on: (e, f) => { (kdBus[e] = kdBus[e] || []).push(f); },
+    emit: (e, d) => { (kdBus[e] || []).forEach((f) => { try { f(d); } catch (err) { console.warn('kd:' + e, err); } }); },
+    getState: () => state, sendCmd, throttle, showToast, $, isConnected: () => !!(device && device.opened),
+    markDirty: () => resetAutoSaveCountdown(), sendEq: () => sendEqThrottled(), sync: () => syncUiFromState(),
+    redrawEq: () => drawIemCurve(), page: () => curTab, getAna: () => window.__ai
+  };
+  try { if (window.KnightKD) window.KnightKD.mount(window.__kd); } catch (e) { console.warn('KnightKD gagal dimuat:', e); }
+  // ---- Fase 4: mesin kontrol AI (ai_ctrl.js). Tanpa UI (chat = Fase 5). Memakai jembatan kd yang sama; gagal dimuat -> PWA lain tetap berfungsi. ----
+  try {
+    let lastVu = null; const stateWaiters = [];
+    window.__kd.on('vu', (m) => { lastVu = m; });
+    window.__kd.on('stateSynced', (s) => { while (stateWaiters.length) stateWaiters.shift()(s); });
+    window.__aictrl = window.KnightAiCtrl ? window.KnightAiCtrl.create({
+      getState: () => state, sendCmd: (l) => sendCmd(l), sync: () => syncUiFromState(), markDirty: () => resetAutoSaveCountdown(),
+      isConnected: () => !!(device && device.opened), getTelemetry: () => lastVu, pwaVersion: 'v0.7.1-dev-f4',
+      refresh: () => new Promise((res) => {          // kirim GET_STATE lalu tunggu balasan 'state' berikutnya; null bila tak datang
+        const w = (s) => { clearTimeout(tm); res(s); };
+        const tm = setTimeout(() => { const i = stateWaiters.indexOf(w); if (i >= 0) stateWaiters.splice(i, 1); res(null); }, 1500);
+        stateWaiters.push(w); sendCmd('GET_STATE');
+      })
+    }) : null;
+  } catch (e) { window.__aictrl = null; console.warn('Mesin kontrol AI gagal dimuat:', e); }
+  // ---- Fase 5B: chat AI + pengaturan AI (ai_chat.js). Kunci API hanya di sessionStorage (hilang saat tab ditutup; tidak pernah di localStorage); tidak ikut BACKUP JSON (itu hanya `state`), log, atau cache SW. Gagal dimuat -> PWA lain tetap berfungsi. ----
+  try {
+    let ls6 = null; try { ls6 = window.localStorage; ls6.getItem('knightdac.__probe'); } catch (e) { ls6 = null; }
+    let ss6 = null; try { ss6 = window.sessionStorage; ss6.getItem('knightdac.__probe'); } catch (e) { ss6 = null; }
+    window.__aichat = (window.KnightAiChat && window.__aictrl && window.KnightAssistant) ? window.KnightAiChat.mountChatUi({
+      $, win: window, storage: ls6, secretStorage: ss6, ctrl: window.__aictrl, fx: () => window.__fx,
+      fetch: (u, i) => window.fetch(u, i), setTimer: (f, ms) => setTimeout(f, ms), clearTimer: (t) => clearTimeout(t),
+      getBackend: () => { const u = window.KnightAssistant.validateUrl($('aiAsstUrl').value), t = window.KnightAssistant.validateToken($('aiAsstToken').value); return { base: u.ok ? u.base : '', token: t.ok ? t.token : '' }; },
+      onBackendOk: (b) => { try { if (ls6 && b.base) ls6.setItem(window.KnightAssistant.STORE_KEY, b.base); if (ss6 && b.token) ss6.setItem(window.KnightAssistant.TOKEN_KEY, b.token); } catch (e) {} }
+    }) : null;
+  } catch (e) { window.__aichat = null; console.warn('Chat AI gagal dimuat:', e); }
+  // ---- Fase 5C: pemantau kejadian + AI darurat (kd_monitor.js). Hanya membaca data yang sudah ada dari firmware; gagal dimuat -> PWA lain tetap berfungsi. ----
+  try {
+    let ls7 = null; try { ls7 = window.localStorage; ls7.getItem('knightdac.__probe'); } catch (e) { ls7 = null; }
+    window.__mon = (window.KnightMonitor && window.__aichat) ? window.KnightMonitor.mountMonitorUi({
+      $, win: window, storage: ls7, kd: window.__kd, chat: window.__aichat, ctrl: window.__aictrl, toast: (m) => showToast(m),
+      isAiConfigured: () => !window.__aichat.chat.ready(),
+      setTimer: (f, ms) => setTimeout(f, ms), clearTimer: (t) => clearTimeout(t)
+    }) : null;
+  } catch (e) { window.__mon = null; console.warn('Pemantau kejadian gagal dimuat:', e); }
+  // ---- Fase 1: kurva respons EQ di Overview (eq_curve.js). Gagal dimuat -> kartu kosong, PWA lain tetap berfungsi. ----
+  try {
+    let ls3 = null; try { ls3 = window.localStorage; ls3.getItem('knightdac.__probe'); } catch (e) { ls3 = null; }
+    window.__eqc = (window.KnightEqCurve && window.KnightProfile) ? window.KnightEqCurve.mount({
+      $, P: window.KnightProfile, win: window, storage: ls3, getState: () => state,
+      getProfile: () => (window.__prof && window.__prof.store ? window.__prof.store.active() : null)
+    }) : null;
+    if (window.__eqc) window.__kd.on('page', () => window.__eqc.invalidate());
+  } catch (e) { window.__eqc = null; console.warn('Kurva EQ gagal dimuat:', e); }
+  // ---- Fase 2: spektrum 32 band dari capture audio browser (spectrum.js). Gagal dimuat -> kartu kosong, PWA lain tetap berfungsi. ----
+  try {
+    let ls4 = null; try { ls4 = window.localStorage; ls4.getItem('knightdac.__probe'); } catch (e) { ls4 = null; }
+    window.__spec = (window.KnightSpectrum && window.KnightProfile) ? window.KnightSpectrum.mount({ $, P: window.KnightProfile, win: window, storage: ls4, getState: () => state }) : null;
+    if (window.__spec) window.__kd.on('page', () => window.__spec.invalidate());
+  } catch (e) { window.__spec = null; console.warn('Spektrum gagal dimuat:', e); }
+  // ---- Fase 3: animasi & efek UI (fx.js). Gagal dimuat -> UI tampil tanpa efek, PWA lain tetap berfungsi. ----
+  try {
+    let ls5 = null; try { ls5 = window.localStorage; ls5.getItem('knightdac.__probe'); } catch (e) { ls5 = null; }
+    window.__fx = window.KnightFx ? window.KnightFx.mount({ $, win: window, storage: ls5, kd: window.__kd }) : null;
+  } catch (e) { window.__fx = null; console.warn('Efek UI gagal dimuat:', e); }
+  showTab((() => { try { const p = localStorage.getItem('kd.page'); return PAGE_TITLES[p] ? p : 'ovw'; } catch (e) { return 'ovw'; } })());
+  // Mode tampilan EQ 10/5/3 band (firmware tetap 10 band; band tersembunyi = 0 dB, tidak dihitung)
+  function applyEqMode() {
+    const sets = { 10: [0,1,2,3,4,5,6,7,8,9], 5: [1,3,5,7,9], 3: [1,5,8] };
+    let mode = 10;
+    try { mode = Number(localStorage.getItem('eqMode')) || 10; } catch (e) {}
+    let show = sets[mode] || sets[10];
+    // Preset berisi band di luar mode: tampilkan semua agar tidak ada EQ tersembunyi
+    if (state.eq.some((v, i) => v && !show.includes(i))) { mode = 10; show = sets[10]; }
+    const grid = $('eqGrid10');
+    grid.querySelectorAll('.eq-col').forEach((c) => { c.style.display = show.includes(Number(c.dataset.band)) ? '' : 'none'; });
+    grid.style.gridTemplateColumns = mode === 3 ? 'repeat(3, 1fr)' : '';
+    let bar = $('eqModeBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'eqModeBar';
+      bar.style.cssText = 'display:flex;gap:8px;margin:0 0 10px';
+      [10, 5, 3].forEach((n) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.n = n;
+        b.textContent = n + ' BAND';
+        b.style.cssText = 'flex:1;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;cursor:pointer';
+        b.addEventListener('click', () => {
+          try { localStorage.setItem('eqMode', n); } catch (e) {}
+          let changed = false;
+          state.eq.forEach((v, i) => { if (v && !sets[n].includes(i)) { state.eq[i] = 0; changed = true; } });
+          if (changed) sendEqThrottled();
+          syncUiFromState();
+        });
+        bar.appendChild(b);
+      });
+      grid.parentNode.insertBefore(bar, grid);
+    }
+    bar.querySelectorAll('button').forEach((b) => {
+      const on = Number(b.dataset.n) === mode;
+      b.style.background = on ? 'var(--accent)' : 'var(--panel2)';
+      b.style.color = on ? 'var(--accent-fg)' : 'var(--fg)';
+    });
+  }
+
+  syncUiFromState();
+})();
+</script>
+</body>
+</html>
